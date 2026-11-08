@@ -4,225 +4,227 @@
 
 | Aspecto | Situación |
 |---|---|
-| Nivel actual | Básico (sabes qué es una IP, has configurado un router doméstico o Wi-Fi) |
-| Rol actual | Soporte técnico / TI en la institución donde está la red real |
-| Ecosistema | **Cisco** (en tu laboratorio y en la red real) |
+| Nivel medido | **Básico con buena intuición práctica.** Ver [DIAGNOSTICO-INICIAL.md](DIAGNOSTICO-INICIAL.md) |
+| Fortalezas | Diagnóstico de DHCP y DNS a nivel usuario, concepto de VLAN e inter-VLAN, Sysprep, Ansible (concepto), criterio sobre VPN frente a abrir puertos |
+| Vacíos | Subnetting, diferencia entre capa 2 y capa 3, NAT, STP, CLI de Cisco, Linux, virtualización y scripting propio |
+| Rol actual | Soporte técnico / TI en una institución educativa, **con acceso administrativo** a la red |
+| Ecosistema | **Cisco** (en el laboratorio y en la red real) |
+| Proyectos en curso | Clonado de equipos (Sysprep y Clonezilla), Ansible para las salas de sistemas, acceso remoto (NetBird) |
 | Dedicación | 6–10 h/semana (el plan asume **8 h/semana**) |
-| Plazo | Sin prisa (12 meses o más): se prioriza la **profundidad** sobre la velocidad |
+| Plazo | Sin prisa: se prioriza la **profundidad** |
 | Estilo de aprendizaje | Videos, libros y práctica primero |
 | Objetivo | Asumir la red de tu institución, certificarte y poder ejercer en otra empresa |
 
-**Duración estimada:** unas **56 semanas (13 meses)** hasta un nivel profesional sólido y certificado (CCNA), con semanas de consolidación incluidas. Después sigue una fase abierta hacia CCNP.
+**Duración estimada:** unas **61 semanas (14 meses)** hasta un nivel profesional sólido con CCNA. Después sigue una fase abierta hacia CCNP.
 
 ---
 
 ## Principios del plan
 
-1. **Vas por la ruta Cisco de principio a fin.** Tu laboratorio y tu red real usan Cisco, así que todo lo que aprendas lo aplicas de inmediato. Pasas directo al CCNA, sin Network+, y el siguiente paso natural es CCNP Enterprise.
-2. **Profundidad antes que velocidad.** Como no tienes prisa, cada fase tiene **semanas de consolidación** en las que no entra tema nuevo: repasas, repites laboratorios desde cero y cierras vacíos. No presentas el examen hasta dominar el temario, aunque ya podrías aprobarlo.
-3. **Ciclo de estudio "práctica primero":**
-   1. **Intenta:** abre el laboratorio y explora el tema aunque todavía no lo entiendas (15–20 min).
-   2. **Mira:** el video del tema (Jeremy's IT Lab y otros).
-   3. **Profundiza:** el capítulo del libro (Cisco Press) para el "por qué".
+1. **Primero, no romper nada.** Tienes acceso administrativo, pero aún no conoces la CLI ni la topología. Hasta terminar la Fase 1, en producción usas **solo comandos `show`**. Los cambios se hacen en el laboratorio.
+2. **Ruta Cisco de principio a fin:** CCNA y luego CCNP Enterprise. Lo que aprendas lo aplicas directamente en tu red.
+3. **Dos pistas en paralelo.** **Redes**, que es la pista principal (unas 6,5 h/semana), y **Sistemas** (unas 1,5 h/semana): Linux, virtualización, PowerShell y Ansible. La pista de Sistemas cubre vacíos del diagnóstico y es la base que necesitan tus proyectos de clonado y automatización.
+4. **Profundidad antes que velocidad.** Cada fase tiene semanas de consolidación sin temas nuevos, y el examen se presenta solo cuando dominas el temario.
+5. **Ciclo de estudio "práctica primero":**
+   1. **Intenta:** abre el laboratorio y explora el tema (15–20 min).
+   2. **Mira:** el video del tema.
+   3. **Profundiza:** el capítulo del libro, para entender el porqué.
    4. **Reconstruye:** repite el laboratorio desde cero, sin guía.
    5. **Fija:** pasa lo aprendido a tarjetas de Anki.
-4. **Tu trabajo es parte del plan.** Como ya estás en soporte TI, cada fase incluye tareas para ir asumiendo responsabilidades reales en la red, siempre con autorización.
-5. **Que cada fase termine con un entregable** (diagrama, configuración o documento). Esos entregables forman tu portafolio en este repositorio.
-6. **Lleva un diario de errores:** cada semana anota qué falló en tus laboratorios y por qué.
+6. **Tus proyectos reales son laboratorios guiados.** Cada tema se conecta con el proyecto de trabajo que lo necesita (ver la tabla de integración más abajo).
+7. **Mide tu avance:** repite el [diagnóstico](DIAGNOSTICO-INICIAL.md) al cerrar cada fase.
 
 ### Semana tipo (8 h)
 
-| Día | Actividad | Tiempo |
+| Día | Actividad | Pista | Tiempo |
+|---|---|---|---|
+| Lun | Explorar el laboratorio y ver el video del tema | Redes | 1,5 h |
+| Mar | Libro y tarjetas Anki | Redes | 1,5 h |
+| Mié | Linux, VMs, PowerShell o Ansible | **Sistemas** | 1,5 h |
+| Jue | Reconstruir el laboratorio desde cero, sin guía | Redes | 1,5 h |
+| Sáb | Laboratorio integrador o tarea aplicada en la red real | Redes | 2 h |
+| Diario | Anki y 1 ejercicio de subnetting | Redes | 10 min |
+
+---
+
+## Fase 0: Preparación y protección de la red real (semanas 1–3)
+
+**Objetivo:** dejar listo el entorno de estudio y asegurar que la red de producción tenga respaldo antes de que aprendas a tocarla.
+
+### Entorno
+- [ ] Crear una cuenta en **Cisco Networking Academy** e instalar **Packet Tracer**.
+- [ ] Instalar **Wireshark**, **Anki**, **draw.io**, **PuTTY** y un editor de notas (Obsidian o Notion).
+- [ ] Instalar **VirtualBox** (o activar Hyper-V) y crear tu **primera VM con Ubuntu Server**. Es el primer paso de la pista de Sistemas.
+- [ ] Conseguir un **cable de consola** (USB a RJ45) y entrar por consola a un equipo de tu laboratorio. Practica solo `enable`, `show version`, `show running-config`, `show ip interface brief` y `exit`.
+
+### Protección de la red real (semanas 2–3)
+- [ ] Contarle tu plan a tu jefe y acordar por escrito qué puedes tocar y qué no.
+- [ ] **Inventario**: modelo, número de serie, versión de IOS y ubicación de cada equipo del rack.
+- [ ] **Respaldo de configuraciones**: en cada equipo de producción, ejecuta `terminal length 0` y `show running-config`, y guarda la salida en un archivo con fecha (`switch-core_2026-11-15.txt`). Son comandos de solo lectura.
+- [ ] Guardar las credenciales en un gestor seguro (Bitwarden o KeePass), nunca en texto plano.
+- [ ] Completar el laboratorio físico si te falta algo (de segunda mano): 2 switches Catalyst capa 2, 1 switch capa 3, 2 routers ISR y 1 AP.
+
+**Entregable:** inventario y respaldos de toda la red real guardados en un lugar seguro (no en un repositorio público), y laboratorio operativo.
+
+---
+
+## Fase 1: Fundamentos sólidos (semanas 4–15)
+
+**Objetivo:** cerrar los vacíos del diagnóstico y entender cómo viaja un paquete de extremo a extremo.
+
+### Pista Redes
+
+| Semanas | Tema | Énfasis según el diagnóstico |
 |---|---|---|
-| Lun | Explorar el laboratorio y ver el video del tema | 1,5 h |
-| Mar | Libro (capítulo correspondiente) y tarjetas Anki | 1,5 h |
-| Mié | Ejercicios: subnetting, preguntas tipo examen o leer `show` de equipos reales | 1 h |
-| Jue | Reconstruir el laboratorio desde cero, sin guía | 1,5 h |
-| Sáb | Laboratorio integrador o tarea aplicada en la red real | 2 h |
-| Diario | Anki y 1 ejercicio de subnetting | 10 min |
+| 4–5 | Modelos OSI y TCP/IP, encapsulamiento | **Capa 2 frente a capa 3**: qué hace un switch (MAC) y qué hace un router (IP). Es tu vacío conceptual principal |
+| 6 | Ethernet, direcciones MAC, tabla MAC, ARP | Ver con Wireshark cómo ARP une la capa 3 con la capa 2 |
+| 7 | Medios físicos y cableado | Ponchar y probar cables; tipos de fibra y transceptores SFP |
+| 8–10 | **IPv4 y subnetting desde cero** | Binario, máscaras, el método del "bloque mágico", VLSM. Práctica diaria hasta hacerlo en menos de 1 minuto |
+| 11 | DHCP, DNS, **NAT/PAT**, TCP y UDP | Ya dominas los síntomas de DHCP y DNS; ahora toca el protocolo por dentro. NAT es tema nuevo |
+| 12 | IPv6 básico | |
+| 13 | **Cisco IOS** en el laboratorio | Modos, `show`, configuración básica, SSH, contraseñas, guardar y respaldar |
+| 14–15 | **Consolidación** | Repaso del *Day 1–15* de Jeremy, repetir el diagnóstico y rehacer los laboratorios difíciles |
 
----
+### Pista Sistemas: Linux y virtualización
+- Terminal Linux: navegación, archivos, permisos, usuarios, `sudo`, `apt` y editar con `nano`.
+- Redes en Linux: `ip a`, `ip route`, `ping`, `ss`, `dig` y la configuración con netplan.
+- SSH con llaves (lo necesitarás para Ansible).
+- Virtualización: crear, clonar y tomar snapshots de VMs, y tipos de red virtual (NAT, puente, red interna).
+- **Recurso:** *Linux Journey* (linuxjourney.com, gratuito) y la serie de NetworkChuck sobre Linux.
 
-## Fase 0: Preparación (semanas 1–2)
-
-**Objetivo:** dejar listo el entorno de estudio y el laboratorio.
-
-- [ ] Crear una cuenta en **Cisco Networking Academy** (gratuita) e instalar **Cisco Packet Tracer**.
-- [ ] Instalar **Wireshark**, **Anki**, **draw.io** (diagrams.net), **PuTTY/SecureCRT** y un editor de notas (Obsidian o Notion).
-- [ ] Hacer inventario de tu equipo Cisco (modelo, versión de IOS, puertos, licencias) y conseguir un **cable de consola** (USB a RJ45).
-- [ ] Completar el laboratorio físico mínimo si te falta algo, comprando de segunda mano:
-  - 2 switches Catalyst capa 2 (2960, 2960-X o similares)
-  - 1 switch capa 3 (3560, 3650 o 3750), muy útil para inter-VLAN routing y HSRP
-  - 2 routers ISR (1941, 2901 o 4321)
-  - 1 access point Cisco (o cualquiera que admita VLANs y varios SSID)
-  - 1 mini-PC o equipo viejo para pfSense/OPNsense y Linux
-- [ ] Aprender a **recuperar contraseñas** y a hacer **reset de fábrica** en tus equipos (tarde o temprano lo necesitarás).
-- [ ] Hablar con tu jefe o responsable de TI: contarle tu plan, pedir **autorización por escrito** para observar y documentar la red, y acordar qué puedes tocar y qué no. Pide también acceso **de solo lectura** (privilegio 1–5 o una cuenta AAA restringida) a los equipos de producción.
-
-**Entregable:** el laboratorio funcionando, conexión por consola a cada equipo e inventario documentado.
-
----
-
-## Fase 1: Fundamentos sólidos (semanas 3–12)
-
-**Objetivo:** entender cómo viaja un paquete de extremo a extremo y saber construir el medio físico.
-
-### Teoría
-- Modelos **OSI y TCP/IP**: qué ocurre en cada capa y por qué existen.
-- **Ethernet**: tramas, direcciones MAC, dúplex, autonegociación, dominios de colisión y de broadcast.
-- **Medios físicos**: UTP (Cat5e, Cat6 y Cat6A), fibra monomodo y multimodo, conectores (LC, SC), transceptores SFP.
-- **IPv4**: CIDR y direcciones privadas y públicas.
-- **Subnetting y VLSM**: la habilidad más importante de toda la fase.
-- **IPv6**: formato, tipos de dirección, SLAAC y EUI-64.
-- **Protocolos base**: ARP, ICMP, DHCP, DNS, TCP (handshake, ventanas) y UDP.
-- Dispositivos: switch, router, firewall, AP y controlador inalámbrico.
-
-### Práctica
-- Ponchar cables (T568A/T568B) y comprobarlos con un tester.
-- Capturar con Wireshark un DHCP DORA, una resolución DNS, un ARP y un handshake TCP.
-- Comandos de host: `ipconfig`/`ip a`, `ping`, `tracert`/`traceroute`, `nslookup`/`dig`, `arp -a`, `netstat`/`ss`.
-- **Cisco IOS** desde el primer día: modos, `show running-config`, `show interfaces`, `show ip interface brief`, `show mac address-table`, `show cdp neighbors`, hostname, contraseñas, SSH, guardar y respaldar configuraciones.
-
-### En tu trabajo
-- Levantar un **diagrama lógico y físico** de la red: rangos IP, gateway, DNS, DHCP, racks y switches. Usa `show cdp neighbors detail` (solo lectura) para descubrir la topología.
-- Rastrear un equipo de usuario hasta su puerto de switch (dirección MAC, luego `show mac address-table`, luego el puerto).
-- Cuando resuelvas un ticket de conectividad, aplica el modelo OSI de forma consciente.
+### En tu trabajo (solo lectura)
+- Con los comandos `show`, documentar **rangos IP, gateway, servidor DHCP y VLANs**. Es la información que hoy te falta de tu red.
+- Dibujar el **diagrama lógico y físico** con `show cdp neighbors detail`.
+- Rastrear el PC de un usuario hasta su puerto de switch: obtén su MAC y búscala con `show mac address-table`.
 
 ### Recursos
-- **Videos:** Jeremy's IT Lab, *Free CCNA* (YouTube, días 1–15 aprox.).
-- **Libro:** *CCNA 200-301 Official Cert Guide, Vol. 1* (Wendell Odom), partes I–III.
-- **Curso:** Cisco NetAcad, *CCNA: Introduction to Networks (ITN)*.
+- **Videos:** Jeremy's IT Lab, *Free CCNA* (días 1–15).
+- **Libro:** *CCNA 200-301 Official Cert Guide, Vol. 1* (Odom), partes I–III.
 - **Subnetting:** subnettingpractice.com y subnetipv4.com.
 
-### Consolidación (semanas 11–12)
-Repasa todo, haz el *Day 1–15 Review* de Jeremy y vuelve a hacer de memoria los laboratorios que más te costaron.
-
 **Hito de salida:**
-- Haces un subnetting /xx en menos de 1 minuto sin calculadora.
-- Explicas paso a paso qué pasa cuando escribes una URL en el navegador.
-- Tienes el diagrama de la red real.
+- Respondes bien las preguntas 1, 4, 7, 8, 9 y 14 del diagnóstico.
+- Haces un subnetting en menos de 1 minuto.
+- Tienes el diagrama completo de la red real.
+- Administras una VM Linux por SSH.
 
 ---
 
-## Fase 2: CCNA 200-301 (semanas 13–34)
+## Fase 2: CCNA 200-301 (semanas 16–39)
 
-**Objetivo:** dominar switching, routing, servicios, seguridad y automatización a nivel de certificación, y presentar el examen.
+**Objetivo:** dominar switching, routing, servicios, seguridad y automatización, y aprobar el CCNA.
 
-| Semanas | Bloque | Temas clave | Laboratorio | En tu trabajo (solo lectura u observación) |
+| Semanas | Bloque | Temas clave | Laboratorio | En tu trabajo |
 |---|---|---|---|---|
-| 13–16 | Switching | VLANs, trunks 802.1Q, DTP, VTP, CDP/LLDP, inter-VLAN routing (router-on-a-stick y SVI) | 3 VLANs (administrativos, docentes, estudiantes) | Documentar VLANs y trunks (`show vlan brief`, `show interfaces trunk`) |
-| 17–18 | Redundancia L2 | STP, RSTP, PortFast, BPDU Guard, EtherChannel (LACP) | Topología triangular de switches; forzar el root bridge | Identificar el root bridge real y los EtherChannels |
-| 19–22 | Routing | Tabla de enrutamiento, rutas estáticas y flotantes, **OSPFv2 de un área**, HSRP | 2 routers y un switch L3 con OSPF y HSRP | Leer `show ip route` e identificar el gateway y el routing real |
-| 23–24 | Servicios IP | NAT/PAT, DHCP (y relay), NTP, DNS, SNMP, Syslog, QoS, SSH, TFTP/FTP | NAT hacia "Internet" simulado; DHCP con relay | Ubicar el servidor DHCP, el NAT y la fuente NTP |
-| 25–26 | Seguridad | ACL estándar y extendidas, port security, DHCP snooping, DAI, AAA, conceptos de VPN y de 802.1X | Aislar estudiantes de la red administrativa con ACL | Revisar qué controles de seguridad existen y cuáles faltan |
-| 27 | Inalámbricas | 802.11, canales, WLC vs. AP autónomo, WPA2/WPA3, SSID por VLAN | AP con 2 SSID mapeados a 2 VLANs | Mapear los SSID y las VLANs de la red Wi-Fi |
-| 28 | Automatización | SDN, Catalyst Center (DNA Center), REST API, JSON/YAML, Ansible y Terraform (conceptos) | Llamar a la API del **Cisco DevNet Sandbox** con Postman | — |
-| 29–31 | Consolidación | Reconstruir la topología integradora completa desde cero; troubleshooting de fallas inyectadas | Pide a alguien (o usa los labs de Jeremy) que te "rompa" la red y encuentra la falla | — |
-| 32–34 | Simulacros y examen | Boson ExSim-Max y repaso de puntos débiles | — | — |
+| 16–19 | Switching | VLANs, trunks 802.1Q, DTP, VTP, CDP/LLDP, inter-VLAN routing | 3 VLANs (administrativos, docentes, estudiantes) | Documentar VLANs y trunks reales |
+| 20–22 | Redundancia L2 | **STP y RSTP** (vacío del diagnóstico), PortFast, BPDU Guard, EtherChannel | Topología triangular; forzar el root bridge; provocar un bucle a propósito **solo en el laboratorio** | Identificar el root bridge real |
+| 23–26 | Routing | Tabla de enrutamiento, rutas estáticas, **OSPFv2**, HSRP | 2 routers y un switch L3 con OSPF y HSRP | Leer `show ip route` real |
+| 27–28 | Servicios IP | NAT/PAT, DHCP (y relay), NTP, SNMP, Syslog, QoS, TFTP | NAT y DHCP relay | Ubicar NAT, DHCP y NTP reales |
+| 29–30 | Seguridad | ACL, port security, DHCP snooping, DAI, AAA, conceptos de VPN y 802.1X | Aislar estudiantes de la red administrativa con ACL | Auditar qué controles existen |
+| 31 | Inalámbricas | 802.11, WLC, WPA2/WPA3, SSID por VLAN | AP con 2 SSID en 2 VLANs | Mapear SSID y VLANs reales |
+| 32 | Automatización | SDN, REST API, JSON/YAML, Ansible | API del Cisco DevNet Sandbox con Postman | Conecta con la pista de Sistemas |
+| 33–36 | **Consolidación** | Reconstruir la topología integradora desde cero; resolver fallas inyectadas | — | — |
+| 37–39 | Simulacros y examen | Boson ExSim-Max; reserva con 85–90 % constante | — | — |
 
-### Recursos
-- **Videos:** Jeremy's IT Lab (curso completo, gratis, con laboratorios de Packet Tracer y tarjetas Anki).
-- **Libros:** *CCNA 200-301 Official Cert Guide*, Vol. 1 y 2 (Wendell Odom), tu referencia de profundidad.
-- **Práctica:** tus equipos físicos, Packet Tracer y, si quieres, **Cisco Modeling Labs (CML) Free** para topologías más grandes.
-- **Simulacros:** **Boson ExSim-Max**. Reserva el examen cuando saques más del 85–90 % de forma constante.
-- **Curso:** NetAcad, *SRWE* y *ENSA* (complementos opcionales).
+### Pista Sistemas: scripting y automatización
+- **PowerShell** (semanas 16–26): variables, bucles, funciones, `Get-NetIPConfiguration`, `Test-NetConnection`, ejecución remota con WinRM. Meta: pasar de ejecutar scripts de otros a **escribir los tuyos**, por ejemplo uno que haga un inventario de las salas.
+- **Ansible** (semanas 27–39): nodo de control Linux, inventarios, playbooks y conexión a Windows por WinRM o SSH. Primero en VMs y después en un **piloto de 2–3 PCs** de una sala.
+- **Recursos:** *PowerShell in a Month of Lunches* (libro), *Ansible for DevOps* (Jeff Geerling, libro) y su serie de videos gratuita.
 
-> Antes de reservar, verifica en el sitio de Cisco la versión vigente del examen y su precio, porque los temarios se actualizan.
+### Recursos de redes
+- **Videos:** Jeremy's IT Lab (curso completo).
+- **Libros:** *CCNA 200-301 Official Cert Guide*, Vol. 1 y 2.
+- **Práctica:** tus equipos físicos, Packet Tracer y Cisco Modeling Labs Free.
+- **Simulacros:** Boson ExSim-Max.
 
-**Hito de salida:** **CCNA aprobado** y una topología integradora (VLANs, OSPF, HSRP, NAT, DHCP, ACL y Wi-Fi) documentada y respaldada en este repositorio.
+> Antes de reservar, verifica en el sitio de Cisco la versión vigente del examen y su precio.
 
-**En tu trabajo:** con el CCNA, pide que te asignen **cambios menores supervisados** (asignar VLAN a un puerto, documentar o crear un SSID) siguiendo las reglas de oro de este documento.
+**Hito de salida:** **CCNA aprobado**, topología integradora documentada y primer playbook de Ansible funcionando en el piloto.
+
+**En tu trabajo:** recién aquí empiezas a hacer **cambios menores en producción**, siempre con respaldo previo, ventana de mantenimiento y plan de rollback (ver las reglas de oro).
 
 ---
 
-## Fase 3: Planificación y diseño de redes (semanas 35–44)
+## Fase 3: Planificación y diseño de redes (semanas 40–49)
 
-**Objetivo:** pasar de configurar equipos a **diseñar una red completa** para cualquier entorno. Esta fase es la que te diferencia de un técnico que solo configura.
+**Objetivo:** pasar de configurar equipos a **diseñar una red completa** para cualquier entorno.
 
 ### 3.1 Metodología de proyecto
-- **Levantamiento de requerimientos**: usuarios, aplicaciones, crecimiento a 3–5 años, presupuesto, restricciones del edificio y criticidad.
-- Ciclo de vida **PPDIOO / PBM** de Cisco (planear, diseñar, implementar, operar, optimizar).
-- Visita técnica (*site survey*): planos, distancias, canalizaciones, energía, climatización y ubicación de racks.
+- Levantamiento de requerimientos: usuarios, aplicaciones, crecimiento a 3–5 años, presupuesto, restricciones y criticidad.
+- Ciclo **PPDIOO / PBM** y visita técnica (*site survey*).
 
 ### 3.2 Cableado estructurado
-- Normas: **ANSI/TIA-568** (cableado), **TIA-569** (canalizaciones y espacios), **TIA-606** (etiquetado y administración), **TIA-607** (puesta a tierra) e **ISO/IEC 11801**.
-- Subsistemas: acometida, cuarto de equipos, backbone, horizontal y área de trabajo. Límite de 90 m + 10 m.
-- Organización de racks, patch panels, gestión de cables y certificación (Fluke) frente a verificación.
-- Esquema de etiquetado coherente y en el que se puedan hacer búsquedas.
+- Normas **TIA-568**, **TIA-569**, **TIA-606**, **TIA-607** e **ISO/IEC 11801**.
+- Subsistemas, límite de 90 m + 10 m, racks, patch panels, certificación frente a verificación y etiquetado.
 
 ### 3.3 Diseño lógico (enfoque Cisco)
-- Modelo jerárquico: **núcleo, distribución y acceso**, y *collapsed core* para sitios medianos (lo más probable en un colegio).
-- **Plan de direccionamiento IP** (resumible y escalable) y **plan de VLANs** por función: administración, docentes, estudiantes, invitados, VoIP, cámaras, IoT e impresoras.
-- Redundancia: enlaces dobles, EtherChannel, HSRP, **StackWise** y doble ISP con failover.
-- Dimensionamiento: ancho de banda por usuario, sobresuscripción de uplinks, **presupuesto de PoE** (`show power inline`) y UPS (autonomía).
-- Selección de equipos: familias Catalyst 9000, Meraki y Catalyst Wireless; ciclo de vida de los equipos (fechas de **End-of-Life / End-of-Support** de Cisco).
+- Modelo jerárquico y *collapsed core* (lo más probable en tu institución).
+- **Plan IP y de VLANs** por función: administración, docentes, estudiantes, **salas de sistemas**, invitados, VoIP, cámaras e IoT.
+- Redundancia: EtherChannel, HSRP, StackWise y doble ISP.
+- Dimensionamiento: sobresuscripción de uplinks, **presupuesto de PoE** y UPS.
+- Ciclo de vida de los equipos: fechas de **End-of-Life / End-of-Support** de Cisco.
+- **Diseño para el despliegue de imágenes**: VLAN de las salas, **PXE**, DHCP con opciones 66/67 o `ip helper-address`, y efecto del multicast de Clonezilla en los switches (IGMP snooping).
 
 ### 3.4 Diseño Wi-Fi
-- Diseño por **cobertura frente a capacidad** (un salón con 40 estudiantes no es lo mismo que un pasillo).
-- Plan de canales en 2,4 GHz, 5 GHz y 6 GHz, potencia, roaming y densidad de AP.
-- Herramientas: Ekahau (pago) o alternativas como NetSpot, WiFi Analyzer y mapas de calor manuales.
+- Diseño por cobertura frente a capacidad, plan de canales, potencia, roaming y densidad de AP.
 
 ### 3.5 Documentación y presupuesto
-- Diagramas físicos y lógicos (draw.io con la librería de iconos Cisco), **IPAM** (NetBox o phpIPAM) e inventario.
-- **BOM** (lista de materiales), cotizaciones, cronograma de implementación y plan de rollback.
+- Diagramas (draw.io con iconos Cisco), **IPAM** (NetBox), BOM, cronograma y plan de rollback.
 
 ### Recursos
-- **Libro:** *Top-Down Network Design* (Priscilla Oppenheimer).
-- **Videos:** charlas de Cisco Live sobre diseño de campus (gratis en ciscolive.com, sección *on-demand library*).
-- Guías de diseño validadas de Cisco (**Cisco Validated Designs**, CVD) para campus.
-- Resúmenes de las normas TIA (guías de fabricantes como Panduit o Siemon).
+- *Top-Down Network Design* (Priscilla Oppenheimer), charlas de Cisco Live (*on-demand library*), guías **Cisco Validated Designs** de campus y guías de cableado de Panduit o Siemon.
 
 ### Entregable estrella
-**Propuesta de rediseño de la red de tu institución:** requerimientos, diagnóstico de la red actual (equipos en fin de vida, cuellos de botella, riesgos), diseño físico y lógico, plan IP/VLAN, diseño Wi-Fi, BOM con costos y plan de migración por fases. Preséntala a tu jefe: es tu mejor carta de presentación, dentro y fuera de la institución.
+**Propuesta de rediseño de la red de tu institución:** diagnóstico actual, diseño físico y lógico, plan IP/VLAN (incluidas las salas y el despliegue de imágenes), Wi-Fi, BOM con costos y plan de migración por fases.
 
 ---
 
-## Fase 4: Seguridad, operación y monitoreo (semanas 45–56)
+## Fase 4: Seguridad, operación y monitoreo (semanas 50–61)
 
-**Objetivo:** que la red que diseñas sea segura, observable y mantenible.
+- **Hardening de Cisco IOS**: SSH v2, AAA, `login block-for`, control de acceso a las líneas VTY y gestión fuera de banda.
+- **Firewall perimetral**: pfSense u OPNsense en una VM (aquí aprovechas la pista de Sistemas).
+- **Segmentación** y aislamiento de la red de invitados; portal cautivo.
+- **Filtrado de contenido** por DNS (Cisco Umbrella, OpenDNS o Pi-hole).
+- **Acceso remoto**: NetBird o WireGuard bien diseñado (ACL por grupo, mínimo privilegio) e IPsec site-to-site en routers ISR.
+- **802.1X con RADIUS** y WPA2/WPA3-Enterprise.
+- **Monitoreo** con Zabbix o LibreNMS por SNMP, alertas y Grafana; syslog centralizado.
+- **Respaldos automáticos** de configuraciones con Oxidized (en una VM Linux) y Git. Reemplazan el respaldo manual de la Fase 0.
+- **Automatización de red** con Ansible (módulos `cisco.ios`) para recopilar información y hacer cambios repetitivos.
+- **Ciclo de vida de IOS**: actualizaciones seguras y avisos de seguridad de Cisco (PSIRT).
+- **Troubleshooting** metódico, SPAN, `debug` con cuidado; gestión de cambios e ITIL.
 
-- **Hardening de Cisco IOS**: SSH v2 únicamente, AAA, `login block-for`, desactivar servicios innecesarios, banners, control de acceso a las líneas VTY y gestión fuera de banda.
-- **Firewall perimetral**: pfSense u OPNsense en el laboratorio (reglas, NAT, zonas, multi-WAN); conceptos de Cisco Firepower/Secure Firewall.
-- **Segmentación** entre VLANs con políticas, red de invitados aislada y portal cautivo.
-- **Filtrado de contenido** (importante en colegios): filtrado por DNS (Cisco Umbrella, OpenDNS o Pi-hole) y políticas por grupo.
-- **VPN**: IPsec site-to-site en routers ISR y acceso remoto (AnyConnect/Secure Client, WireGuard).
-- **802.1X con RADIUS**: Cisco ISE (conceptos), FreeRADIUS o NPS en el laboratorio; WPA2/WPA3-Enterprise.
-- **Monitoreo**: Zabbix o LibreNMS con SNMP, alertas, gráficas de uso (Grafana) y syslog centralizado.
-- **Respaldos de configuración** automáticos (Oxidized) y control de versiones con Git.
-- **Ciclo de vida de IOS**: actualizar software de forma segura (verificar el hash MD5/SHA, revisar espacio en flash, preparar plan de rollback) y leer avisos de seguridad de Cisco (PSIRT).
-- **Linux básico** para redes: shell, servicios, `systemd`, `nftables`, `tcpdump`.
-- **Troubleshooting metódico**: de abajo hacia arriba, divide y vencerás, seguir el camino del paquete. Herramientas Cisco: `debug` con cuidado, SPAN y `show tech-support`.
-- **Operación**: gestión de cambios, ventanas de mantenimiento, conceptos de ITIL, documentación de incidentes.
+### Consolidación (semanas 60–61)
+Monta una réplica en el laboratorio, audítala y redacta su runbook (manual de operación).
 
-### Consolidación (semanas 55–56)
-Monta la réplica completa, haz una auditoría a tu propia red de laboratorio y redacta su runbook (manual de operación).
-
-**Hito de salida:** en tu laboratorio, una réplica de la red diseñada en la Fase 3, con hardening, firewall, VLANs segmentadas, Wi-Fi Enterprise, VPN, monitoreo con alertas y respaldos automáticos, más su runbook.
-
-**En tu trabajo:** propone (y, si te autorizan, implementa) un monitoreo SNMP y respaldos automáticos de la red real. Son mejoras de bajo riesgo y alto valor.
+**Hito de salida:** red réplica segura y monitoreada, con respaldos automáticos y runbook. En la red real: monitoreo y respaldos automáticos funcionando.
 
 ---
 
-## Fase 5: Especialización y empleabilidad (semana 57 en adelante)
+## Fase 5: Especialización y empleabilidad (semana 62 en adelante)
 
-### Ruta principal recomendada: Cisco Enterprise
-1. **CCNP Enterprise**: núcleo **ENCOR (350-401)**, y luego un examen de concentración. **ENARSI** (routing avanzado y VPN) es el más útil para operar redes; **ENWLSD** (diseño inalámbrico) encaja si tu fuerte será el Wi-Fi del campus.
-2. Al aprobar ENCOR obtienes también **Cisco Certified Specialist – Enterprise Core**, que suma al CV aunque todavía no tengas el CCNP completo.
+### Ruta principal: Cisco Enterprise
+1. **CCNP Enterprise**: ENCOR (350-401) y un examen de concentración (**ENARSI** recomendado).
+2. Al aprobar ENCOR obtienes la certificación *Cisco Certified Specialist – Enterprise Core*.
 
-### Ramas complementarias (elige una)
+### Rama complementaria recomendada para ti: automatización
+Encaja con tus proyectos de Ansible: Python (Netmiko, NAPALM), Ansible para red y **Cisco CCNA Automation** (antes DevNet Associate).
 
-| Ruta | Cuándo elegirla | Certificación sugerida |
-|---|---|---|
-| **Automatización** | Te gusta programar | Python (Netmiko, NAPALM), Ansible, **Cisco CCNA Automation** (antes DevNet Associate) |
-| **Seguridad de red** | Te atraen los firewalls | Cisco CCNP Security, Fortinet FCP o Palo Alto PCNSA |
-| **Wi-Fi** | Campus, colegios, hoteles | CWNA, y luego ENWLSD/ENWLSI de Cisco |
-| **MikroTik** | Si vas a trabajar con ISPs o pymes en Latinoamérica | MTCNA |
-| **Cloud** | Empresas que migran a la nube | AWS Advanced Networking o Azure AZ-700 (tras un nivel associate) |
+Otras ramas posibles: seguridad (CCNP Security, Fortinet), Wi-Fi (CWNA), MikroTik (MTCNA) o cloud (AZ-700, AWS Advanced Networking).
 
 ### Empleabilidad
-- **Portafolio** en GitHub (este repositorio): diagramas, configuraciones saneadas (sin contraseñas ni IP públicas reales), la propuesta de diseño y los laboratorios.
-- CV orientado a logros: "Diseñé la segmentación de una red de N usuarios", "Implementé monitoreo y respaldos automáticos".
-- Tu experiencia en soporte, sumada a la responsabilidad que asumas sobre la red real, te permite postular a cargos como **Network Administrator / Network Engineer I**.
+- **Portafolio** en GitHub: diagramas, configuraciones sin datos sensibles, la propuesta de diseño, playbooks de Ansible y scripts de PowerShell.
+- CV orientado a logros: "Automaticé el despliegue de N equipos de las salas de sistemas", "Diseñé la segmentación de la red institucional".
+
+---
+
+## Integración con tus proyectos actuales
+
+| Proyecto | Qué necesita y en qué fase lo aprendes |
+|---|---|
+| **Sysprep y Clonezilla** (clonado de equipos) | Fase 1: DHCP y Linux básico. Fase 2: VLANs y DHCP relay. Fase 3: PXE e IGMP snooping para clonar por multicast |
+| **Ansible para las salas** | Fase 1: Linux, SSH y VMs. Fase 2: PowerShell, WinRM y un piloto de Ansible. Fase 4: Ansible para equipos de red |
+| **Acceso remoto (NetBird)** | Fase 1: NAT. Fase 2: ACL y conceptos de VPN. Fase 4: diseño seguro de acceso remoto |
+| **Aplicación propia / VPS** | Pista de Sistemas: Linux y, en la Fase 4, Docker básico si lo necesitas |
 
 ---
 
@@ -230,42 +232,43 @@ Monta la réplica completa, haz una auditoría a tu propia red de laboratorio y 
 
 | Entorno | Rasgos clave de diseño |
 |---|---|
-| **Hogar / SOHO** | Router todo en uno, 1–2 VLANs, Wi-Fi mesh, seguridad básica |
-| **Pyme / oficina** | Collapsed core, firewall dedicado, VLANs por área, VPN, respaldo de ISP (Meraki es muy común aquí) |
-| **Colegio / campus** | Alta densidad Wi-Fi, filtrado de contenido, red de estudiantes aislada, 802.1X, varios edificios con fibra |
-| **Empresa multisede** | Jerarquía de tres capas, OSPF, VPN site-to-site o SD-WAN (Catalyst SD-WAN), NOC y monitoreo |
-| **Industrial / IoT** | Segmentación estricta OT/IT, equipos industriales (Cisco IE), alta disponibilidad, determinismo |
-| **Data center** | Spine-leaf, alta densidad 10/25/100G, redundancia total, automatización (Nexus, ACI) |
+| **Hogar / SOHO** | Router todo en uno, 1–2 VLANs, Wi-Fi mesh |
+| **Pyme / oficina** | Collapsed core, firewall dedicado, VLANs por área, VPN, respaldo de ISP |
+| **Colegio / campus** | Alta densidad Wi-Fi, filtrado de contenido, red de estudiantes aislada, salas de sistemas con despliegue de imágenes, 802.1X |
+| **Empresa multisede** | Tres capas, OSPF, VPN site-to-site o SD-WAN, NOC y monitoreo |
+| **Industrial / IoT** | Segmentación estricta OT/IT, alta disponibilidad |
+| **Data center** | Spine-leaf, 10/25/100G, automatización |
 
 ---
 
 ## Línea de tiempo resumida
 
 ```
-Sem  1–2   ██ Fase 0  Preparación
-Sem  3–12  ██████████ Fase 1  Fundamentos (incluye consolidación)
-Sem 13–34  ██████████████████████ Fase 2  CCNA  ➜ EXAMEN
-Sem 35–44  ██████████ Fase 3  Planificación y diseño  ➜ PROPUESTA REAL
-Sem 45–56  ████████████ Fase 4  Seguridad y operación   ➜ RED RÉPLICA + RUNBOOK
-Sem 57+    ███... Fase 5  CCNP Enterprise y especialización
+Sem  1–3   ███ Fase 0  Preparación y respaldo de la red real
+Sem  4–15  ████████████ Fase 1  Fundamentos (más Linux y VMs)
+Sem 16–39  ████████████████████████ Fase 2  CCNA (más PowerShell y Ansible)  ➜ EXAMEN
+Sem 40–49  ██████████ Fase 3  Planificación y diseño  ➜ PROPUESTA REAL
+Sem 50–61  ████████████ Fase 4  Seguridad y operación   ➜ MONITOREO Y RESPALDOS
+Sem 62+    ███... Fase 5  CCNP Enterprise y automatización
 ```
 
 ## Reglas de oro en la red real
 
-1. Nunca hagas un cambio sin autorización, sin respaldo previo de la configuración (`copy running-config tftp:` o similar) y sin plan de rollback.
-2. Prueba todo primero en el laboratorio.
-3. Para cambios remotos riesgosos, usa `reload in 10` (o `configure replace` / archive) como red de seguridad, y cancélalo con `reload cancel` si todo salió bien.
-4. Haz los cambios en ventanas de mantenimiento y avisa a los usuarios.
-5. Documenta antes, durante y después.
-6. No hagas escaneos ni capturas de tráfico de terceros sin permiso explícito.
+1. **Hasta terminar la Fase 1: solo comandos `show`.** Nunca entres a `configure terminal` en producción.
+2. Ningún cambio sin autorización, sin respaldo previo y sin plan de rollback.
+3. Prueba todo primero en el laboratorio.
+4. En cambios remotos riesgosos, usa `reload in 10` como red de seguridad, y cancélalo con `reload cancel` si todo salió bien.
+5. Haz los cambios en ventanas de mantenimiento, avisando a los usuarios.
+6. Documenta antes, durante y después.
+7. Nunca subas configuraciones reales con contraseñas o IP públicas a un repositorio.
 
 ---
 
 ## Seguimiento de progreso
 
-- [ ] Fase 0: laboratorio operativo, inventario y permisos acordados
-- [ ] Fase 1: subnetting en menos de 1 minuto y diagrama de la red real
-- [ ] Fase 2: CCNA aprobado y primeros cambios supervisados en la red real
+- [ ] Fase 0: laboratorio operativo, inventario y respaldos de la red real
+- [ ] Fase 1: diagnóstico repetido con las preguntas 1, 4, 7, 8, 9 y 14 correctas; diagrama de la red real; VM Linux administrada por SSH
+- [ ] Fase 2: CCNA aprobado y piloto de Ansible funcionando
 - [ ] Fase 3: propuesta de diseño presentada
-- [ ] Fase 4: red réplica segura y monitoreada, más el runbook
+- [ ] Fase 4: monitoreo y respaldos automáticos en producción
 - [ ] Fase 5: ENCOR aprobado y portafolio publicado
