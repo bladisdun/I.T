@@ -53,6 +53,26 @@ Es un perfil típico de quien aprendió resolviendo problemas. Lo bueno es que a
 2. **Puede que no existan respaldos de las configuraciones.** Lo primero que harás es respaldarlas, aunque sea copiando y pegando el resultado de `show running-config` en archivos de texto.
 3. **Tus proyectos actuales (Clonezilla, Ansible, NetBird) dependen de conocimientos que aún te faltan:** DHCP/PXE para clonar por red, Linux para el nodo de control de Ansible y subredes y NAT para el acceso remoto. El roadmap integra esos temas en el momento en que tus proyectos los necesitan.
 
+## Actualización del 9 de noviembre: contraste con el resumen de sesiones
+
+Se recibió un resumen de 12 sesiones de trabajo (del 29 de octubre al 6 de noviembre). Confirma la mayoría de los hallazgos del cuestionario y corrige tres.
+
+### Correcciones
+| Área | Antes | Ahora | Motivo |
+|---|---|---|---|
+| Scripting y programación | Básico | **Intermedio o avanzado** | Tu formación es en desarrollo de software. Lees y ajustas scripts de PowerShell y Python y manejas datos en CSV. Lo que te falta es **scripting de administración de sistemas**, no saber programar |
+| Servidores y contenedores | Inicial | **Básico o intermedio** | Despliegas aplicaciones en un VPS con Dokploy. Falta virtualización local (VMs) para laboratorios |
+| Cisco IOS | Inicial | **Inicial con algo de práctica** | Configuraste una llave SSH en un switch en pocos minutos. La CLI más allá de lo básico sigue pendiente |
+
+### Hallazgos confirmados o nuevos
+- **La brecha mayor sigue siendo redes:** VLANs y troncales en la práctica, DHCP (agotamiento, servidores en conflicto), NAT, SNMP, LLDP, velocidad y dúplex.
+- **El Wi-Fi es una brecha con impacto inmediato:** roaming, solapamiento entre APs, canales y medición por zonas.
+- **Nueva brecha en gestión de credenciales:** no tienes la contraseña del switch núcleo (la tiene otro administrador), compartiste una contraseña en texto plano y no hay bóveda de contraseñas. Es un riesgo de continuidad, no solo técnico.
+- **Fortalezas que el cuestionario no medía:** planeación por fases con pilotos incrementales, criterio para evaluar herramientas por licencia, costo y reversibilidad, y redacción de solicitudes para las directivas.
+
+### Conclusión actualizada
+Eres **un desarrollador que está asumiendo infraestructura**. La parte de automatización (Git, YAML, Ansible, scripts, contenedores) avanzará rápido. Redes, Wi-Fi y operación segura necesitan más tiempo y práctica guiada. El roadmap refleja ese desequilibrio.
+
 ## Volver a medir
 
 Repite este diagnóstico al terminar cada fase. Al cerrar la Fase 1 deberías responder correctamente las preguntas 1, 4, 7, 8, 9 y 14.
