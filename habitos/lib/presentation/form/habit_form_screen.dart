@@ -1,0 +1,469 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../application/habit_scope.dart';
+import '../../core/dates.dart';
+import '../../core/theme.dart';
+import '../../domain/habit.dart';
+import '../../domain/measure_type.dart';
+import '../../domain/value_format.dart';
+
+void openHabitForm(BuildContext context, {Habit? habit}) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (_) => HabitFormScreen(habit: habit),
+    ),
+  );
+}
+
+const _emojis = [
+  '💧',
+  '🏃',
+  '🧘',
+  '📚',
+  '✍️',
+  '💤',
+  '🥗',
+  '🍎',
+  '💪',
+  '🚶',
+  '🚴',
+  '🏊',
+  '🎸',
+  '🎨',
+  '💻',
+  '🧹',
+  '🪴',
+  '☀️',
+  '🌙',
+  '🧠',
+  '💊',
+  '🦷',
+  '🧴',
+  '☕',
+  '🚭',
+  '🍷',
+  '📵',
+  '🍬',
+  '🛍️',
+  '🎮',
+  '📱',
+  '😊',
+  '❤️',
+  '💰',
+  '🙏',
+  '🎯',
+];
+
+class HabitFormScreen extends StatefulWidget {
+  const HabitFormScreen({super.key, this.habit});
+  final Habit? habit;
+
+  @override
+  State<HabitFormScreen> createState() => _HabitFormScreenState();
+}
+
+class _HabitFormScreenState extends State<HabitFormScreen> {
+  late final _name = TextEditingController(text: widget.habit?.name ?? '');
+  late final _unit = TextEditingController(text: widget.habit?.unit ?? '');
+  late final _goal = TextEditingController(text: _initialGoalText());
+
+  late String _emoji = widget.habit?.emoji ?? _emojis.first;
+  late int _color = widget.habit?.colorIndex ?? 0;
+  late MeasureType _type = widget.habit?.type ?? MeasureType.check;
+  late bool _hasGoal = widget.habit?.goal != null;
+  late GoalMode _mode = widget.habit?.goalMode ?? GoalMode.atLeast;
+  late GoalPeriod _period = widget.habit?.goalPeriod ?? GoalPeriod.day;
+  late DateTime _start = widget.habit?.startDate ?? DateTime.now();
+  TimeOfDay _goalTime = const TimeOfDay(hour: 7, minute: 0);
+
+  bool get _editing => widget.habit != null;
+
+  String _initialGoalText() {
+    final g = widget.habit?.goal;
+    if (g == null) return '';
+    if (widget.habit!.type == MeasureType.timeOfDay) return '';
+    return g == g.roundToDouble() ? g.toInt().toString() : g.toString();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final g = widget.habit?.goal;
+    if (g != null && widget.habit!.type == MeasureType.timeOfDay) {
+      _goalTime = TimeOfDay(hour: g ~/ 60, minute: (g % 60).toInt());
+    }
+    _normalize();
+  }
+
+  /// Ajusta modo y periodo a lo que tiene sentido para el tipo elegido.
+  void _normalize() {
+    switch (_type) {
+      case MeasureType.check:
+        if (_period == GoalPeriod.day) _period = GoalPeriod.week;
+        _mode = GoalMode.atLeast;
+      case MeasureType.abstain:
+        _period = GoalPeriod.day;
+        _mode = GoalMode.atLeast;
+      case MeasureType.rating:
+        _period = GoalPeriod.day;
+        _mode = GoalMode.atLeast;
+      case MeasureType.timeOfDay:
+        _period = GoalPeriod.day;
+      default:
+        break;
+    }
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _unit.dispose();
+    _goal.dispose();
+    super.dispose();
+  }
+
+  double? get _goalValue {
+    if (!_hasGoal) return null;
+    if (_type == MeasureType.timeOfDay) {
+      return (_goalTime.hour * 60 + _goalTime.minute).toDouble();
+    }
+    return double.tryParse(_goal.text.trim().replaceAll(',', '.'));
+  }
+
+  bool get _valid =>
+      _name.text.trim().isNotEmpty &&
+      (!_hasGoal ||
+          (_goalValue != null && _goalValue! > 0 ||
+              _type == MeasureType.timeOfDay));
+
+  Future<void> _save() async {
+    final c = HabitScope.read(context);
+    final unit = switch (_type) {
+      MeasureType.duration => 'min',
+      MeasureType.count =>
+        _unit.text.trim().isEmpty ? 'veces' : _unit.text.trim(),
+      MeasureType.quantity => _unit.text.trim(),
+      _ => '',
+    };
+    final base =
+        widget.habit ?? Habit(name: '', startDate: _startStamp(), type: _type);
+    final habit = Habit(
+      id: base.id,
+      name: _name.text.trim(),
+      emoji: _emoji,
+      colorIndex: _color,
+      type: _type,
+      unit: unit,
+      goal: _goalValue,
+      goalMode: _mode,
+      goalPeriod: _period,
+      startDate: _editing ? _startForEdit() : _startStamp(),
+      timerStart: base.timerStart,
+      sortOrder: base.sortOrder,
+    );
+    await c.saveHabit(habit);
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  /// "Tiempo sin hacerlo" conserva la hora si empieza hoy; el resto, solo el día.
+  DateTime _startStamp() => _type == MeasureType.abstain
+      ? (sameDay(_start, DateTime.now()) ? DateTime.now() : dateOnly(_start))
+      : dateOnly(_start);
+
+  DateTime _startForEdit() => sameDay(_start, widget.habit!.startDate)
+      ? widget.habit!.startDate
+      : _startStamp();
+
+  Future<void> _pickDate() async {
+    final d = await showDatePicker(
+      context: context,
+      initialDate: _start,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (d != null) setState(() => _start = d);
+  }
+
+  Future<void> _pickTime() async {
+    final t = await showTimePicker(context: context, initialTime: _goalTime);
+    if (t != null) setState(() => _goalTime = t);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final showUnit =
+        _type == MeasureType.count || _type == MeasureType.quantity;
+    final canChoosePeriod =
+        _type == MeasureType.check ||
+        _type == MeasureType.count ||
+        _type == MeasureType.quantity ||
+        _type == MeasureType.duration;
+    final canChooseMode =
+        _type == MeasureType.count ||
+        _type == MeasureType.quantity ||
+        _type == MeasureType.duration ||
+        _type == MeasureType.timeOfDay;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          _editing ? 'Editar hábito' : 'Nuevo hábito',
+          style: text.titleMedium?.copyWith(fontSize: 17),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: TextButton(
+              onPressed: _valid ? _save : null,
+              child: const Text(
+                'Guardar',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
+        children: [
+          TextField(
+            controller: _name,
+            autofocus: !_editing,
+            textCapitalization: TextCapitalization.sentences,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            decoration: const InputDecoration(hintText: 'Nombre del hábito'),
+            onChanged: (_) => setState(() {}),
+          ),
+          _label(context, '¿Cómo lo mides?'),
+          if (_editing)
+            Text(
+              '${_type.label}. El tipo no se puede cambiar una vez creado el hábito.',
+              style: text.bodySmall,
+            )
+          else
+            for (final m in MeasureType.values)
+              _TypeOption(
+                type: m,
+                selected: _type == m,
+                onTap: () => setState(() {
+                  _type = m;
+                  _normalize();
+                }),
+              ),
+          _label(context, 'Icono'),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final e in _emojis)
+                GestureDetector(
+                  onTap: () => setState(() => _emoji = e),
+                  child: Container(
+                    width: 42,
+                    height: 42,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: _emoji == e
+                          ? tint(context, habitColor(_color), .18)
+                          : t.subtle,
+                      borderRadius: BorderRadius.circular(10),
+                      border: _emoji == e
+                          ? Border.all(color: habitColor(_color), width: 1.5)
+                          : null,
+                    ),
+                    child: Text(e, style: const TextStyle(fontSize: 20)),
+                  ),
+                ),
+            ],
+          ),
+          _label(context, 'Color'),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (var i = 0; i < habitColors.length; i++)
+                Semantics(
+                  button: true,
+                  selected: _color == i,
+                  label: 'Color ${i + 1}',
+                  child: GestureDetector(
+                    onTap: () => setState(() => _color = i),
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: habitColors[i],
+                        shape: BoxShape.circle,
+                      ),
+                      child: _color == i
+                          ? const Icon(
+                              Icons.check_rounded,
+                              size: 18,
+                              color: Colors.white,
+                            )
+                          : null,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          if (showUnit) ...[
+            _label(context, 'Unidad'),
+            TextField(
+              controller: _unit,
+              decoration: InputDecoration(
+                hintText: _type == MeasureType.count
+                    ? 'veces'
+                    : 'km, páginas, litros…',
+              ),
+            ),
+          ],
+          _label(context, 'Meta'),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  _type == MeasureType.abstain
+                      ? 'Fijar un objetivo de días sin hacerlo'
+                      : 'Fijar una meta',
+                  style: text.bodyMedium,
+                ),
+              ),
+              Switch(
+                value: _hasGoal,
+                onChanged: (v) => setState(() => _hasGoal = v),
+              ),
+            ],
+          ),
+          if (_hasGoal) ...[
+            const SizedBox(height: 8),
+            if (canChooseMode)
+              SegmentedButton<GoalMode>(
+                showSelectedIcon: false,
+                segments: [
+                  for (final m in GoalMode.values)
+                    ButtonSegment(value: m, label: Text(m.label)),
+                ],
+                selected: {_mode},
+                onSelectionChanged: (s) => setState(() => _mode = s.first),
+              ),
+            if (canChooseMode) const SizedBox(height: 12),
+            if (_type == MeasureType.timeOfDay)
+              OutlinedButton.icon(
+                onPressed: _pickTime,
+                icon: const Icon(Icons.schedule),
+                label: Text(
+                  '${_mode == GoalMode.atMost ? 'Antes de' : 'Después de'} ${formatClockMinutes((_goalTime.hour * 60 + _goalTime.minute).toDouble())}',
+                ),
+              )
+            else
+              TextField(
+                controller: _goal,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(
+                  hintText: _type == MeasureType.rating ? '1 a 5' : '0',
+                  suffixText: switch (_type) {
+                    MeasureType.duration => 'min',
+                    MeasureType.abstain => 'días',
+                    MeasureType.check => 'veces',
+                    MeasureType.rating => 'de 5',
+                    _ => _unit.text.trim(),
+                  },
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+            if (canChoosePeriod) ...[
+              const SizedBox(height: 12),
+              SegmentedButton<GoalPeriod>(
+                showSelectedIcon: false,
+                segments: [
+                  for (final p in GoalPeriod.values)
+                    if (_type != MeasureType.check || p != GoalPeriod.day)
+                      ButtonSegment(value: p, label: Text(p.label)),
+                ],
+                selected: {_period},
+                onSelectionChanged: (s) => setState(() => _period = s.first),
+              ),
+            ],
+          ],
+          _label(
+            context,
+            _type == MeasureType.abstain ? 'Sin hacerlo desde' : 'Empieza el',
+          ),
+          OutlinedButton.icon(
+            onPressed: _pickDate,
+            icon: const Icon(Icons.event),
+            label: Text(
+              sameDay(_start, DateTime.now()) ? 'Hoy' : longDate(_start),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _label(BuildContext context, String s) => Padding(
+    padding: const EdgeInsets.only(top: 26, bottom: 10),
+    child: Text(s, style: Theme.of(context).textTheme.titleMedium),
+  );
+}
+
+class _TypeOption extends StatelessWidget {
+  const _TypeOption({
+    required this.type,
+    required this.selected,
+    required this.onTap,
+  });
+  final MeasureType type;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          decoration: BoxDecoration(
+            color: selected ? t.subtle : null,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: selected ? t.ink : t.hairline,
+              width: selected ? 1.5 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      type.label,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      type.description,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              if (selected) const Icon(Icons.check_rounded, size: 20),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
