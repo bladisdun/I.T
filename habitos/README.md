@@ -103,9 +103,17 @@ con verbos directos y estados vacíos que invitan a actuar.
 Recordatorios (notificaciones locales), widget de pantalla de inicio, archivar hábitos,
 reordenar por arrastre, exportar a archivo, ícono propio de la app.
 
+## Sistema de diseño
+
+Casi monocromo: tinta sobre papel, estructura con líneas finas (sin tarjetas ni sombras), **un solo
+acento verde** para los datos (hecho, progreso) y rojo solo para "te pasaste" (siempre con contorno,
+no solo color). Tokens en `lib/core/theme.dart`: colores (`Tokens`), radios 6/12/16 (`Radii`),
+espaciado en múltiplos de 4 (`Space`) y roles tipográficos con Inter (400/500/600) e Inter Display
+para títulos. Las tres vistas de cuadrícula comparten `cell_style.dart`.
+
 ## Iconos y referencias de diseño
 
-Los iconos de interfaz son [Lucide](https://lucide.dev) (`lucide_icons_flutter`). Los emojis de cada hábito son contenido del usuario. El análisis del sistema de diseño de Vercel y qué aplicar está en `docs/analisis-vercel-geist.md`.
+Todos los iconos son [Lucide](https://lucide.dev) (`lucide_icons_flutter`), incluido el de cada hábito (47 a elegir, en `core/habit_icons.dart`); no se usan emojis. El análisis del sistema de diseño de Vercel y qué aplicar está en `docs/analisis-vercel-geist.md`.
 
 ## Estándares de trabajo
 

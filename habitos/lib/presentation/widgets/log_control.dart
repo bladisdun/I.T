@@ -22,7 +22,6 @@ class LogControl extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = HabitScope.of(context);
     final log = c.logOf(habit);
-    final color = habitColor(habit.colorIndex);
     final isToday = sameDay(day, c.today);
     final value = log.valueOn(day);
 
@@ -30,7 +29,6 @@ class LogControl extends StatelessWidget {
       case MeasureType.check:
         return _CheckCircle(
           done: log.loggedOn(day),
-          color: color,
           label: habit.name,
           onTap: () => c.toggleCheck(habit, day),
         );
@@ -39,37 +37,35 @@ class LogControl extends StatelessWidget {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _RoundButton(
+            _IconButton(
               icon: LucideIcons.minus,
               label: 'Quitar uno a ${habit.name}',
               onTap: value > 0 ? () => c.removeLastOn(habit, day) : null,
             ),
             SizedBox(
-              width: 28,
+              width: 32,
               child: Text(
                 value.toInt().toString(),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  fontFeatures: tabular,
                 ),
               ),
             ),
-            _RoundButton(
+            _IconButton(
               icon: LucideIcons.plus,
               label: 'Sumar uno a ${habit.name}',
-              color: color,
               onTap: () => c.add(habit, day, 1),
             ),
           ],
         );
 
       case MeasureType.quantity:
-        return _RoundButton(
+        return _IconButton(
           icon: LucideIcons.plus,
           label: 'Registrar cantidad de ${habit.name}',
-          color: color,
           onTap: () async {
             final v = await askNumber(
               context,
@@ -89,8 +85,7 @@ class LogControl extends StatelessWidget {
               icon: LucideIcons.square,
               label: formatStopwatch(now.difference(start)),
               semantics: 'Detener cronómetro de ${habit.name}',
-              color: color,
-              filled: true,
+              active: true,
               onTap: () => c.stopTimer(habit),
             ),
           );
@@ -98,7 +93,7 @@ class LogControl extends StatelessWidget {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _RoundButton(
+            _IconButton(
               icon: LucideIcons.plus,
               label: 'Añadir minutos a ${habit.name}',
               onTap: () async {
@@ -112,10 +107,9 @@ class LogControl extends StatelessWidget {
               },
             ),
             if (isToday)
-              _RoundButton(
+              _IconButton(
                 icon: LucideIcons.play,
                 label: 'Iniciar cronómetro de ${habit.name}',
-                color: color,
                 onTap: () => c.startTimer(habit),
               ),
           ],
@@ -131,7 +125,7 @@ class LogControl extends StatelessWidget {
               _ => 'Limpio',
             },
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: r.status == DayStatus.over ? overColor : null,
+              color: r.status == DayStatus.over ? context.tokens.over : null,
             ),
           );
         }
@@ -139,7 +133,6 @@ class LogControl extends StatelessWidget {
           icon: LucideIcons.rotateCcw,
           label: 'Reiniciar',
           semantics: 'Reiniciar contador de ${habit.name}',
-          color: color,
           onTap: () async {
             final ok = await confirm(
               context,
@@ -157,13 +150,11 @@ class LogControl extends StatelessWidget {
       case MeasureType.rating:
         final logged = log.loggedOn(day);
         return _Pill(
-          icon: logged ? LucideIcons.star : LucideIcons.star,
+          icon: LucideIcons.star,
           label: logged ? '${value.toInt()} / 5' : 'Valorar',
           semantics: logged
               ? 'Valoración de ${habit.name}: ${value.toInt()} de 5. Cambiar'
               : 'Valorar ${habit.name}',
-          color: color,
-          filled: logged,
           onTap: () async {
             final v = await askRating(
               context,
@@ -182,8 +173,6 @@ class LogControl extends StatelessWidget {
           semantics: logged
               ? 'Hora de ${habit.name}: ${formatClockMinutes(value)}. Cambiar'
               : 'Registrar hora de ${habit.name}',
-          color: color,
-          filled: logged,
           onTap: () async {
             final initial = logged
                 ? TimeOfDay(hour: value ~/ 60, minute: (value % 60).toInt())
@@ -204,17 +193,16 @@ class LogControl extends StatelessWidget {
 class _CheckCircle extends StatelessWidget {
   const _CheckCircle({
     required this.done,
-    required this.color,
     required this.label,
     required this.onTap,
   });
   final bool done;
-  final Color color;
   final String label;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final t = context.tokens;
     return Pressable(
       label: label,
       checked: done,
@@ -224,54 +212,47 @@ class _CheckCircle extends StatelessWidget {
       child: AnimatedContainer(
         duration: motion(context, 160),
         curve: easeOut,
-        width: 28,
-        height: 28,
+        width: 32,
+        height: 32,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: done ? color : Colors.transparent,
-          border: Border.all(
-            color: done ? color : context.tokens.muted.withValues(alpha: .6),
-            width: 1.5,
-          ),
+          color: done ? t.accent : Colors.transparent,
+          border: Border.all(color: done ? t.accent : t.lineStrong, width: 1.5),
         ),
         child: done
-            ? Icon(LucideIcons.check, size: 18, color: readableOn(color))
+            ? Icon(LucideIcons.check, size: 18, color: readableOn(t.accent))
             : null,
       ),
     );
   }
 }
 
-class _RoundButton extends StatelessWidget {
-  const _RoundButton({
+class _IconButton extends StatelessWidget {
+  const _IconButton({
     required this.icon,
     required this.onTap,
     required this.label,
-    this.color,
   });
   final IconData icon;
   final VoidCallback? onTap;
-  final Color? color;
   final String label;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final fg = onTap == null
-        ? t.muted.withValues(alpha: .45)
-        : (color != null ? habitInk(context, color!) : t.ink);
+    final enabled = onTap != null;
     return Pressable(
       label: label,
       haptic: true,
       onTap: onTap,
       child: Container(
-        width: 34,
-        height: 34,
+        width: 36,
+        height: 36,
         decoration: BoxDecoration(
-          color: color != null ? tint(context, color!, .14) : t.subtle,
-          borderRadius: BorderRadius.circular(9),
+          borderRadius: Radii.controlAll,
+          border: Border.all(color: enabled ? t.lineStrong : t.line),
         ),
-        child: Icon(icon, size: 21, color: fg),
+        child: Icon(icon, size: 18, color: enabled ? t.ink : t.lineStrong),
       ),
     );
   }
@@ -280,50 +261,54 @@ class _RoundButton extends StatelessWidget {
 class _Pill extends StatelessWidget {
   const _Pill({
     required this.label,
-    required this.color,
     required this.onTap,
     required this.semantics,
     this.icon,
-    this.filled = false,
+    this.active = false,
   });
   final String label, semantics;
   final IconData? icon;
-  final Color color;
-  final bool filled;
+
+  /// Estado en curso (cronómetro corriendo): lleva el color de acento.
+  final bool active;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final bg = filled ? color : tint(context, color, .14);
-    final fg = filled ? readableOn(color) : habitInk(context, color);
+    final t = context.tokens;
+    final fg = active ? readableOn(t.accent) : t.ink;
     return Pressable(
       label: semantics,
       haptic: true,
       onTap: onTap,
-      child: Container(
-        height: 34,
-        padding: const EdgeInsets.symmetric(horizontal: 11),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(9),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 18, color: fg),
-              const SizedBox(width: 4),
-            ],
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: fg,
-                fontFeatures: const [FontFeature.tabularFigures()],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: Container(
+          height: 36,
+          padding: const EdgeInsets.symmetric(horizontal: Space.md),
+          decoration: BoxDecoration(
+            color: active ? t.accent : null,
+            borderRadius: Radii.controlAll,
+            border: active ? null : Border.all(color: t.lineStrong),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 15, color: fg),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: fg,
+                  fontFeatures: tabular,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

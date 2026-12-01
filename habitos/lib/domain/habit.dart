@@ -1,11 +1,12 @@
 import 'measure_type.dart';
 
+const defaultHabitIcon = 'circle-dot';
+
 class Habit {
   const Habit({
     this.id,
     required this.name,
-    this.emoji = '✨',
-    this.colorIndex = 0,
+    this.icon = defaultHabitIcon,
     this.type = MeasureType.check,
     this.unit = '',
     this.goal,
@@ -18,8 +19,9 @@ class Habit {
 
   final int? id;
   final String name;
-  final String emoji;
-  final int colorIndex;
+
+  /// Clave del icono Lucide (ver `core/habit_icons.dart`).
+  final String icon;
   final MeasureType type;
   final String unit;
   final double? goal;
@@ -36,8 +38,7 @@ class Habit {
   Habit copyWith({
     int? id,
     String? name,
-    String? emoji,
-    int? colorIndex,
+    String? icon,
     String? unit,
     double? goal,
     bool clearGoal = false,
@@ -50,8 +51,7 @@ class Habit {
   }) => Habit(
     id: id ?? this.id,
     name: name ?? this.name,
-    emoji: emoji ?? this.emoji,
-    colorIndex: colorIndex ?? this.colorIndex,
+    icon: icon ?? this.icon,
     type: type,
     unit: unit ?? this.unit,
     goal: clearGoal ? null : (goal ?? this.goal),

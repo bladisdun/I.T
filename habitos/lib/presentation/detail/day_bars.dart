@@ -8,14 +8,8 @@ import '../../domain/value_format.dart';
 
 /// Barras de los últimos [days] días, con línea de meta si existe.
 class DayBars extends StatelessWidget {
-  const DayBars({
-    super.key,
-    required this.log,
-    required this.color,
-    this.days = 30,
-  });
+  const DayBars({super.key, required this.log, this.days = 30});
   final HabitLog log;
-  final Color color;
   final int days;
 
   @override
@@ -41,8 +35,8 @@ class DayBars extends StatelessWidget {
               values: values,
               max: max,
               goal: goal,
-              color: color,
-              grid: t.hairline,
+              color: t.accent,
+              grid: t.line,
               goalColor: t.muted,
             ),
           ),

@@ -2,36 +2,52 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Colores neutros de la interfaz (inspirados en Notion).
-/// El color "de marca" vive solo en los datos: cada hábito tiene el suyo.
+/// Colores de la interfaz. Casi monocromo: la estructura la dan las líneas
+/// finas; el color solo aparece en los datos (un acento) y en el error.
 class Tokens {
   const Tokens({
     required this.bg,
     required this.subtle,
-    required this.hairline,
+    required this.pressed,
+    required this.line,
+    required this.lineStrong,
     required this.ink,
     required this.muted,
+    required this.accent,
+    required this.over,
   });
 
-  final Color bg;
-  final Color subtle; // fondos de celdas vacías y tarjetas
-  final Color hairline; // líneas divisorias
-  final Color ink; // texto principal
-  final Color muted; // texto secundario
+  final Color bg; // fondo de pantalla
+  final Color subtle; // celdas vacías, campos
+  final Color pressed; // estado pulsado de superficies
+  final Color line; // divisores y bordes por defecto
+  final Color lineStrong; // bordes de controles
+  final Color ink; // texto e iconos principales
+  final Color muted; // texto secundario (≥ 4,5:1)
+  final Color accent; // hecho, progreso y datos
+  final Color over; // te pasaste de un límite
 
   static const light = Tokens(
     bg: Color(0xFFFFFFFF),
-    subtle: Color(0xFFF7F6F3),
-    hairline: Color(0xFFE9E9E7),
-    ink: Color(0xFF37352F),
-    muted: Color(0xFF6B6A65), // 5,4:1 sobre blanco
+    subtle: Color(0xFFF7F7F7),
+    pressed: Color(0xFFF0F0F0),
+    line: Color(0xFFEBEBEB),
+    lineStrong: Color(0xFFD6D6D6),
+    ink: Color(0xFF171717),
+    muted: Color(0xFF666666),
+    accent: Color(0xFF17785A),
+    over: Color(0xFFCE2C31),
   );
   static const dark = Tokens(
-    bg: Color(0xFF191919),
-    subtle: Color(0xFF252525),
-    hairline: Color(0xFF2F2F2F),
-    ink: Color(0xFFEBEBEA),
-    muted: Color(0xFF9B9A97),
+    bg: Color(0xFF0A0A0A),
+    subtle: Color(0xFF141414),
+    pressed: Color(0xFF1C1C1C),
+    line: Color(0xFF262626),
+    lineStrong: Color(0xFF3A3A3A),
+    ink: Color(0xFFEDEDED),
+    muted: Color(0xFFA1A1A1),
+    accent: Color(0xFF5CCB9D),
+    over: Color(0xFFFF6369),
   );
 
   static Tokens of(BuildContext context) =>
@@ -42,28 +58,35 @@ extension TokensX on BuildContext {
   Tokens get tokens => Tokens.of(this);
 }
 
-/// Paleta de hábitos (colores de etiqueta de Notion).
-const habitColors = <Color>[
-  Color(0xFF448361), // verde
-  Color(0xFF337EA9), // azul
-  Color(0xFF9065B0), // morado
-  Color(0xFFC14C8A), // rosa
-  Color(0xFFD44C47), // rojo
-  Color(0xFFD9730D), // naranja
-  Color(0xFFCB912F), // amarillo
-  Color(0xFF9F6B53), // café
-  Color(0xFF787774), // gris
-];
+/// Radios: controles, superficies elevadas y hojas.
+abstract final class Radii {
+  static const double control = 6;
+  static const double surface = 12;
+  static const double sheet = 16;
+  static const controlAll = BorderRadius.all(Radius.circular(control));
+  static const surfaceAll = BorderRadius.all(Radius.circular(surface));
+}
 
-Color habitColor(int index) => habitColors[index % habitColors.length];
+/// Escala de espaciado (múltiplos de 4).
+abstract final class Space {
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 24;
+  static const double xxl = 32;
 
-/// Mezcla [color] sobre el fondo con la [intensity] indicada (0–1).
-Color tint(BuildContext context, Color color, double intensity) =>
-    Color.alphaBlend(color.withValues(alpha: intensity), context.tokens.bg);
+  /// Margen horizontal de las pantallas.
+  static const double page = 20;
+}
 
-const _overColor = Color(0xFFD44C47);
+/// El acento mezclado con el fondo; [intensity] de 0 a 1.
+Color accentTint(BuildContext context, double intensity) => Color.alphaBlend(
+  context.tokens.accent.withValues(alpha: intensity),
+  context.tokens.bg,
+);
 
-const _darkInk = Color(0xFF1F1D1A);
+const _darkInk = Color(0xFF171717);
 
 /// Texto (blanco o tinta oscura) con mejor contraste sobre [bg].
 Color readableOn(Color bg) {
@@ -71,17 +94,6 @@ Color readableOn(Color bg) {
   final white = 1.05 / (l + .05);
   final dark = (l + .05) / (_darkInk.computeLuminance() + .05);
   return white >= dark ? Colors.white : _darkInk;
-}
-
-/// Versión del color del hábito apta para texto e iconos sobre su propio tinte
-/// (los colores base son pastel y no llegan a 4,5:1 como texto).
-Color habitInk(BuildContext context, Color color) {
-  final dark = Theme.of(context).brightness == Brightness.dark;
-  return Color.lerp(
-    color,
-    dark ? Colors.white : Colors.black,
-    dark ? .35 : .38,
-  )!;
 }
 
 /// Duración de micro-interacciones; 0 si el usuario pidió reducir animaciones.
@@ -92,7 +104,9 @@ Duration motion(BuildContext context, [int ms = 150]) =>
 
 /// Curva ease-out fuerte para respuestas inmediatas.
 const easeOut = Cubic(0.23, 1, 0.32, 1);
-Color get overColor => _overColor;
+
+/// Estilo de cifras: tabulares, para que los números no "bailen".
+const tabular = [FontFeature.tabularFigures()];
 
 ThemeData buildTheme(Brightness brightness) {
   final t = brightness == Brightness.dark ? Tokens.dark : Tokens.light;
@@ -100,72 +114,105 @@ ThemeData buildTheme(Brightness brightness) {
     brightness: brightness,
     primary: t.ink,
     onPrimary: t.bg,
-    secondary: t.ink,
-    onSecondary: t.bg,
-    error: _overColor,
+    secondary: t.accent,
+    onSecondary: readableOn(t.accent),
+    error: t.over,
     onError: Colors.white,
     surface: t.bg,
     onSurface: t.ink,
-    outline: t.hairline,
+    outline: t.line,
   );
   final base = ThemeData(
     brightness: brightness,
     colorScheme: scheme,
     useMaterial3: true,
+    fontFamily: 'Inter',
   );
+
+  // Roles tipográficos (Inter 400/500/600; títulos en Inter Display).
   final text = base.textTheme
       .apply(bodyColor: t.ink, displayColor: t.ink)
       .copyWith(
-        titleLarge: base.textTheme.titleLarge?.copyWith(
+        // Título de pantalla
+        titleLarge: TextStyle(
+          fontFamily: 'InterDisplay',
           fontSize: 30,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.6,
-          color: t.ink,
-        ),
-        titleMedium: base.textTheme.titleMedium?.copyWith(
-          fontSize: 15,
+          height: 1.1,
           fontWeight: FontWeight.w600,
-          letterSpacing: -0.1,
+          letterSpacing: -1.0,
           color: t.ink,
         ),
-        bodyMedium: base.textTheme.bodyMedium?.copyWith(
+        // Título de fila, sección y diálogo
+        titleMedium: TextStyle(
+          fontSize: 15,
+          height: 1.3,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.15,
+          color: t.ink,
+        ),
+        // Texto de lectura
+        bodyMedium: TextStyle(
           fontSize: 14,
+          height: 1.45,
+          fontWeight: FontWeight.w400,
           color: t.ink,
         ),
-        bodySmall: base.textTheme.bodySmall?.copyWith(
-          fontSize: 12.5,
+        // Texto secundario
+        bodySmall: TextStyle(
+          fontSize: 13,
+          height: 1.35,
+          fontWeight: FontWeight.w400,
           color: t.muted,
         ),
-        labelMedium: base.textTheme.labelMedium?.copyWith(
-          fontSize: 12.5,
+        // Etiquetas
+        labelMedium: TextStyle(
+          fontSize: 13,
+          height: 1.2,
           fontWeight: FontWeight.w500,
           color: t.muted,
         ),
       );
+
+  OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
+    borderRadius: Radii.controlAll,
+    borderSide: BorderSide(color: c, width: w),
+  );
+
   return base.copyWith(
     scaffoldBackgroundColor: t.bg,
     textTheme: text,
     splashFactory: NoSplash.splashFactory,
-    highlightColor: t.subtle,
-    hoverColor: t.subtle,
-    dividerTheme: DividerThemeData(color: t.hairline, thickness: 1, space: 1),
+    highlightColor: t.pressed,
+    hoverColor: t.pressed,
+    dividerTheme: DividerThemeData(color: t.line, thickness: 1, space: 1),
     appBarTheme: AppBarTheme(
       backgroundColor: t.bg,
       foregroundColor: t.ink,
       elevation: 0,
       scrolledUnderElevation: 0,
+      centerTitle: false,
       systemOverlayStyle: brightness == Brightness.dark
           ? SystemUiOverlayStyle.light
           : SystemUiOverlayStyle.dark,
     ),
+    actionIconTheme: ActionIconThemeData(
+      backButtonIconBuilder: (_) => const Icon(LucideIcons.arrowLeft),
+      closeButtonIconBuilder: (_) => const Icon(LucideIcons.x),
+    ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: t.bg,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: t.subtle,
+      indicatorColor: Colors.transparent,
       height: 64,
       elevation: 0,
-      labelTextStyle: WidgetStatePropertyAll(
-        TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: t.ink),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (s) => TextStyle(
+          fontSize: 12,
+          fontWeight: s.contains(WidgetState.selected)
+              ? FontWeight.w600
+              : FontWeight.w500,
+          color: s.contains(WidgetState.selected) ? t.ink : t.muted,
+        ),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
         (s) => IconThemeData(
@@ -174,14 +221,9 @@ ThemeData buildTheme(Brightness brightness) {
         ),
       ),
     ),
-    // Botones de volver y cerrar de las barras superiores, también en Lucide.
-    actionIconTheme: ActionIconThemeData(
-      backButtonIconBuilder: (_) => const Icon(LucideIcons.arrowLeft),
-      closeButtonIconBuilder: (_) => const Icon(LucideIcons.x),
-    ),
     navigationRailTheme: NavigationRailThemeData(
       backgroundColor: t.bg,
-      indicatorColor: t.subtle,
+      indicatorColor: Colors.transparent,
       useIndicator: true,
       minWidth: 88,
       selectedLabelTextStyle: TextStyle(
@@ -201,62 +243,99 @@ ThemeData buildTheme(Brightness brightness) {
       backgroundColor: t.bg,
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
-      dragHandleColor: t.hairline,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      dragHandleColor: t.lineStrong,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(Radii.sheet),
+        ),
+        side: BorderSide(color: t.line),
+      ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: t.bg,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: Radii.surfaceAll,
+        side: BorderSide(color: t.line),
+      ),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: t.bg,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: Radii.surfaceAll,
+        side: BorderSide(color: t.line),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: t.subtle,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide.none,
+      filled: false,
+      border: border(t.lineStrong),
+      enabledBorder: border(t.lineStrong),
+      focusedBorder: border(t.ink, 1.5),
+      errorBorder: border(t.over),
+      focusedErrorBorder: border(t.over, 1.5),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: Space.md,
+        vertical: 14,
       ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(color: t.ink.withValues(alpha: .5)),
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      helperStyle: TextStyle(fontSize: 13, color: t.muted),
+      errorStyle: TextStyle(fontSize: 13, color: t.over),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: t.ink,
         foregroundColor: t.bg,
+        disabledBackgroundColor: t.pressed,
+        disabledForegroundColor: t.muted,
         minimumSize: const Size.fromHeight(48),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+        shape: const RoundedRectangleBorder(borderRadius: Radii.controlAll),
+        textStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: t.ink,
+        minimumSize: const Size(0, 48),
+        side: BorderSide(color: t.lineStrong),
+        shape: const RoundedRectangleBorder(borderRadius: Radii.controlAll),
+        textStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: t.ink,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: const RoundedRectangleBorder(borderRadius: Radii.controlAll),
+        textStyle: const TextStyle(fontWeight: FontWeight.w500),
       ),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
         backgroundColor: t.bg,
         foregroundColor: t.muted,
-        selectedBackgroundColor: t.subtle,
-        selectedForegroundColor: t.ink,
-        side: BorderSide(color: t.hairline),
+        selectedBackgroundColor: t.ink,
+        selectedForegroundColor: t.bg,
+        side: BorderSide(color: t.lineStrong),
         textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: const RoundedRectangleBorder(borderRadius: Radii.controlAll),
       ),
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStatePropertyAll(t.bg),
       trackColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? t.ink : t.hairline,
+        (s) => s.contains(WidgetState.selected) ? t.ink : t.lineStrong,
       ),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: t.ink,
-      contentTextStyle: TextStyle(color: t.bg),
+      contentTextStyle: TextStyle(color: t.bg, fontSize: 14),
+      actionTextColor: t.bg,
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      shape: const RoundedRectangleBorder(borderRadius: Radii.controlAll),
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: t.ink,
+      linearTrackColor: t.line,
     ),
   );
 }

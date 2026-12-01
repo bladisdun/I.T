@@ -24,6 +24,7 @@ class _TodayScreenState extends State<TodayScreen> {
   @override
   Widget build(BuildContext context) {
     final c = HabitScope.of(context);
+    final t = context.tokens;
     final day = _selected ?? c.today;
     final isToday = sameDay(day, c.today);
     final habits = [
@@ -35,23 +36,23 @@ class _TodayScreenState extends State<TodayScreen> {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
+        padding: const EdgeInsets.only(bottom: Space.xl),
         children: [
           PageHeader(
-            title: isToday ? 'Hoy' : _shortLabel(day),
+            title: isToday ? 'Hoy' : _weekdayName(day),
             subtitle: habits.isEmpty
                 ? longDate(day)
                 : '${longDate(day)}  ·  $done de ${habits.length} cumplidos',
             actions: [
               IconButton(
                 tooltip: 'Nuevo hábito',
-                icon: const Icon(LucideIcons.plus),
+                icon: const Icon(LucideIcons.plus, size: 22),
                 onPressed: () => openHabitForm(context),
               ),
-              _MenuButton(),
+              const _MenuButton(),
             ],
           ),
-          if (!c.isEmpty)
+          if (!c.isEmpty) ...[
             capTextScale(
               _DayStrip(
                 selected: day,
@@ -59,19 +60,30 @@ class _TodayScreenState extends State<TodayScreen> {
                 onSelect: (d) => setState(() => _selected = d),
               ),
             ),
-          if (habits.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(2),
-                child: LinearProgressIndicator(
-                  value: done / habits.length,
-                  minHeight: 3,
-                  backgroundColor: context.tokens.hairline,
-                  color: context.tokens.ink,
+            if (habits.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.page,
+                  Space.xs,
+                  Space.page,
+                  Space.sm,
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(1),
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(end: done / habits.length),
+                    duration: motion(context, 260),
+                    curve: easeOut,
+                    builder: (_, v, _) => LinearProgressIndicator(
+                      value: v,
+                      minHeight: 2,
+                      backgroundColor: t.line,
+                      color: t.accent,
+                    ),
+                  ),
                 ),
               ),
-            ),
+          ],
           if (c.isEmpty)
             _EmptyState(onCreate: () => openHabitForm(context))
           else ...[
@@ -83,7 +95,7 @@ class _TodayScreenState extends State<TodayScreen> {
               ),
             if (habits.isEmpty)
               Padding(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(Space.page),
                 child: Text(
                   'Ningún hábito estaba activo este día.',
                   style: Theme.of(context).textTheme.bodySmall,
@@ -95,11 +107,10 @@ class _TodayScreenState extends State<TodayScreen> {
     );
   }
 
-  String _shortLabel(DateTime d) =>
-      longDate(d)
-          .split(',')
-          .first
-          .replaceFirstMapped(RegExp(r'^.'), (m) => m[0]!.toUpperCase());
+  String _weekdayName(DateTime d) {
+    final name = longDate(d).split(',').first;
+    return name[0].toUpperCase() + name.substring(1);
+  }
 }
 
 class _DayStrip extends StatelessWidget {
@@ -115,11 +126,11 @@ class _DayStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     return SizedBox(
-      height: 80,
+      height: 84,
       child: ListView.builder(
         reverse: true, // hoy queda a la derecha y se ve al abrir
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        padding: const EdgeInsets.symmetric(horizontal: Space.md),
         itemCount: 30,
         itemBuilder: (_, i) {
           final d = addDays(today, -i);
@@ -135,35 +146,40 @@ class _DayStrip extends StatelessWidget {
               duration: motion(context, 150),
               curve: easeOut,
               width: 46,
-              height: 66,
+              height: 70,
               margin: const EdgeInsets.symmetric(horizontal: 2),
               decoration: BoxDecoration(
                 color: sel ? t.ink : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: Radii.controlAll,
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
                     weekdayInitials[d.weekday - 1],
-                    style: TextStyle(fontSize: 12, color: sel ? t.bg : t.muted),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: sel ? t.bg.withValues(alpha: .7) : t.muted,
+                    ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: Space.xs),
                   Text(
                     '${d.day}',
                     style: TextStyle(
-                      fontSize: 17,
+                      fontSize: 16,
                       fontWeight: FontWeight.w600,
+                      fontFeatures: tabular,
                       color: sel ? t.bg : t.ink,
                     ),
                   ),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: 5),
                   Container(
                     width: 4,
                     height: 4,
                     decoration: BoxDecoration(
                       color: isToday
-                          ? (sel ? t.bg : t.ink)
+                          ? (sel ? t.bg : t.accent)
                           : Colors.transparent,
                       shape: BoxShape.circle,
                     ),
@@ -184,26 +200,30 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 48, 20, 0),
+      padding: const EdgeInsets.fromLTRB(
+        Space.page,
+        Space.xxl + Space.lg,
+        Space.page,
+        0,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(LucideIcons.sprout, size: 40, color: context.tokens.muted),
-          const SizedBox(height: 12),
+          Icon(LucideIcons.sprout, size: 32, color: context.tokens.muted),
+          const SizedBox(height: Space.lg),
           Text(
             'Aún no tienes hábitos',
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontSize: 18),
+            style: text.titleMedium?.copyWith(fontSize: 18),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: Space.sm),
           Text(
             'Crea el primero y elige cómo medirlo: sí o no, veces, cantidad, '
             'tiempo haciendo algo o tiempo sin hacerlo.',
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(fontSize: 14, height: 1.4),
+            style: text.bodySmall?.copyWith(fontSize: 14, height: 1.5),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: Space.xl),
           FilledButton(onPressed: onCreate, child: const Text('Crear hábito')),
         ],
       ),
@@ -212,14 +232,13 @@ class _EmptyState extends StatelessWidget {
 }
 
 class _MenuButton extends StatelessWidget {
+  const _MenuButton();
+
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<String>(
       tooltip: 'Más opciones',
-      icon: const Icon(LucideIcons.ellipsis),
-      color: context.tokens.bg,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      icon: const Icon(LucideIcons.ellipsis, size: 22),
       onSelected: (v) async {
         final c = HabitScope.read(context);
         if (v == 'export') {

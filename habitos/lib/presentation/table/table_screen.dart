@@ -2,21 +2,26 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../application/habit_scope.dart';
 import '../../core/dates.dart';
+import '../../core/habit_icons.dart';
 import '../../core/theme.dart';
 import '../../domain/habit.dart';
 import '../../domain/habit_log.dart';
 import '../../domain/measure_type.dart';
 import '../../domain/value_format.dart';
 import '../detail/habit_detail_screen.dart';
+import '../widgets/cell_style.dart';
 import '../widgets/common.dart';
 import '../widgets/day_sheet.dart';
 import '../widgets/pressable.dart';
 
-const _cell = 48.0;
-const _nameWidth = 140.0;
-const _rowHeight = 52.0;
+const _slot = 48.0; // ancho de una columna de día
+const _box = 38.0; // tamaño visible de una celda
+const _rowHeight = 60.0;
+const _headerHeight = 62.0;
+const _nameWidth = 156.0;
 
-/// Vista de tabla: hábitos en filas, días del mes en columnas.
+/// Tabla: hábitos en filas, días del mes en columnas. La columna de nombres
+/// queda fija; los días se desplazan en horizontal.
 class TableScreen extends StatefulWidget {
   const TableScreen({super.key});
 
@@ -40,7 +45,7 @@ class _TableScreenState extends State<TableScreen> {
     _scrolled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scroll.hasClients) return;
-      final target = ((today.day - 3) * _cell).clamp(
+      final target = ((today.day - 3) * _slot).clamp(
         0.0,
         _scroll.position.maxScrollExtent,
       );
@@ -73,10 +78,10 @@ class _TableScreenState extends State<TableScreen> {
               if (_scroll.hasClients) _scroll.jumpTo(0);
             }),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Space.sm),
           if (c.isEmpty)
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(Space.page),
               child: Text(
                 'Cuando crees hábitos, aquí verás todos tus días de un vistazo.',
                 style: Theme.of(context).textTheme.bodySmall,
@@ -85,49 +90,66 @@ class _TableScreenState extends State<TableScreen> {
           else
             Expanded(
               child: SingleChildScrollView(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Columna fija con los nombres.
-                    Column(
-                      children: [
-                        const SizedBox(height: _rowHeight),
-                        for (final h in c.habits) _NameCell(habit: h),
-                      ],
+                child: Container(
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(color: t.line),
+                      bottom: BorderSide(color: t.line),
                     ),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        controller: _scroll,
-                        scrollDirection: Axis.horizontal,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Columna fija: icono, nombre y días cumplidos del mes.
+                      Container(
+                        width: _nameWidth,
+                        decoration: BoxDecoration(
+                          border: Border(right: BorderSide(color: t.line)),
+                        ),
                         child: Column(
                           children: [
-                            Row(
-                              children: [
-                                for (final d in days)
-                                  capTextScale(
-                                    _HeaderCell(day: d, today: c.today),
-                                  ),
-                              ],
-                            ),
+                            const SizedBox(height: _headerHeight),
                             for (final h in c.habits)
-                              Container(
-                                decoration: BoxDecoration(
-                                  border: Border(
-                                    top: BorderSide(color: t.hairline),
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    for (final d in days)
-                                      capTextScale(_DataCell(habit: h, day: d)),
-                                  ],
-                                ),
-                              ),
+                              capTextScale(_NameCell(habit: h, month: month)),
                           ],
                         ),
                       ),
-                    ),
-                  ],
+                      Expanded(
+                        child: SingleChildScrollView(
+                          controller: _scroll,
+                          scrollDirection: Axis.horizontal,
+                          child: Column(
+                            children: [
+                              capTextScale(
+                                Row(
+                                  children: [
+                                    for (final d in days)
+                                      _HeaderCell(day: d, today: c.today),
+                                  ],
+                                ),
+                              ),
+                              for (final h in c.habits)
+                                Container(
+                                  decoration: BoxDecoration(
+                                    border: Border(
+                                      top: BorderSide(color: t.line),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      for (final d in days)
+                                        capTextScale(
+                                          _DataCell(habit: h, day: d),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -138,36 +160,61 @@ class _TableScreenState extends State<TableScreen> {
 }
 
 class _NameCell extends StatelessWidget {
-  const _NameCell({required this.habit});
+  const _NameCell({required this.habit, required this.month});
   final Habit habit;
+  final DateTime month;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    final t = context.tokens;
+    final log = HabitScope.of(context).logOf(habit);
+    var done = 0, tracked = 0;
+    for (var i = 1; i <= daysInMonth(month); i++) {
+      final d = DateTime(month.year, month.month, i);
+      if (!log.isTracked(d)) continue;
+      tracked++;
+      if (log.dayDone(d)) done++;
+    }
+    return Pressable(
+      expand: true,
+      minSize: _rowHeight,
+      label:
+          '${habit.name}, ${tracked == 0 ? 'sin datos' : '$done de $tracked días'}. Ver detalle',
       onTap: () => openHabitDetail(context, habit),
       child: Container(
-        width: _nameWidth,
         height: _rowHeight,
-        padding: const EdgeInsets.only(left: 20, right: 8),
+        padding: const EdgeInsets.only(left: Space.page, right: Space.md),
         decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(color: context.tokens.hairline),
-            right: BorderSide(color: context.tokens.hairline),
-          ),
+          border: Border(top: BorderSide(color: t.line)),
         ),
         child: Row(
           children: [
-            Text(habit.emoji, style: const TextStyle(fontSize: 16)),
-            const SizedBox(width: 8),
+            Icon(habitIconData(habit.icon), size: 18, color: t.ink),
+            const SizedBox(width: Space.md),
             Expanded(
-              child: Text(
-                habit.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w500,
-                ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    habit.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  if (tracked > 0)
+                    Text(
+                      '$done/$tracked',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: t.muted,
+                        fontFeatures: tabular,
+                      ),
+                    ),
+                ],
               ),
             ),
           ],
@@ -186,32 +233,31 @@ class _HeaderCell extends StatelessWidget {
     final t = context.tokens;
     final isToday = sameDay(day, today);
     return SizedBox(
-      width: _cell,
-      height: _rowHeight,
+      width: _slot,
+      height: _headerHeight,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
             weekdayInitials[day.weekday - 1],
-            style: TextStyle(fontSize: 12, color: t.muted),
+            style: TextStyle(fontSize: 12, color: isToday ? t.ink : t.muted),
           ),
           const SizedBox(height: 2),
+          Text(
+            '${day.day}',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: isToday ? FontWeight.w600 : FontWeight.w500,
+              fontFeatures: tabular,
+              color: isToday ? t.ink : t.muted,
+            ),
+          ),
+          const SizedBox(height: 4),
+          // El día de hoy se marca con una línea, no con otro color de relleno.
           Container(
-            width: 24,
-            height: 24,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: isToday ? t.ink : null,
-              shape: BoxShape.circle,
-            ),
-            child: Text(
-              '${day.day}',
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: isToday ? t.bg : t.ink,
-              ),
-            ),
+            width: 16,
+            height: 2,
+            color: isToday ? t.ink : Colors.transparent,
           ),
         ],
       ),
@@ -226,23 +272,12 @@ class _DataCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = HabitScope.of(context);
-    final log = c.logOf(habit);
+    final log = HabitScope.of(context).logOf(habit);
     final r = log.resultOn(day);
-    final t = context.tokens;
-    final color = habitColor(habit.colorIndex);
     if (r.status == DayStatus.none) {
-      return const SizedBox(width: _cell, height: _rowHeight);
+      return const SizedBox(width: _slot, height: _rowHeight);
     }
-
-    final bg = switch (r.status) {
-      DayStatus.empty => t.subtle,
-      DayStatus.over => tint(context, overColor, .9),
-      _ =>
-        r.progress == 0
-            ? t.subtle
-            : tint(context, color, .2 + .75 * r.progress),
-    };
+    final style = CellStyle.of(context, r);
     final logged = log.loggedOn(day);
     final value = !logged
         ? 'sin registro'
@@ -256,22 +291,19 @@ class _DataCell extends StatelessWidget {
       _ => '',
     };
     return Pressable(
-      minSize: _cell,
+      minSize: _slot,
       label:
           '${longDate(day)}, ${habit.name}: $value${state.isEmpty ? '' : ', $state'}',
       onTap: () => showDaySheet(context, day, [habit]),
       child: SizedBox(
-        width: _cell,
+        width: _slot,
         height: _rowHeight,
         child: Center(
           child: Container(
-            width: _cell - 8,
-            height: _cell - 8,
+            width: _box,
+            height: _box,
             alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: bg,
-              borderRadius: BorderRadius.circular(9),
-            ),
+            decoration: style.decoration(Radii.control),
             child: logged
                 ? FittedBox(
                     fit: BoxFit.scaleDown,
@@ -281,8 +313,9 @@ class _DataCell extends StatelessWidget {
                         formatCell(habit, log.valueOn(day)),
                         style: TextStyle(
                           fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: readableOn(bg),
+                          fontWeight: FontWeight.w500,
+                          fontFeatures: tabular,
+                          color: style.ink,
                         ),
                       ),
                     ),

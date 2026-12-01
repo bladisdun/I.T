@@ -11,6 +11,7 @@ import 'common.dart';
 import 'log_control.dart';
 
 /// Fila de un hábito para un día: icono, nombre, avance y control de registro.
+/// Sin tarjetas: las filas se separan con una línea fina.
 class HabitTile extends StatelessWidget {
   const HabitTile({
     super.key,
@@ -22,12 +23,14 @@ class HabitTile extends StatelessWidget {
   final DateTime day;
   final VoidCallback? onTap;
 
+  static const _iconSize = 40.0;
+
   @override
   Widget build(BuildContext context) {
     final c = HabitScope.of(context);
+    final t = context.tokens;
     final log = c.logOf(habit);
     final result = log.resultOn(day);
-    final color = habitColor(habit.colorIndex);
     final showBar =
         habit.goal != null &&
         habit.type != MeasureType.abstain &&
@@ -37,47 +40,65 @@ class HabitTile extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 10, 12, 10),
-        child: Row(
-          children: [
-            EmojiBadge(habit),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    habit.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 2),
-                  _Subtitle(habit: habit, log: log, day: day),
-                  if (showBar) ...[
-                    const SizedBox(height: 7),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(2),
-                      child: LinearProgressIndicator(
-                        value: result.status == DayStatus.over
-                            ? 1
-                            : result.progress,
-                        minHeight: 3,
-                        backgroundColor: context.tokens.hairline,
-                        color: result.status == DayStatus.over
-                            ? overColor
-                            : color,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Space.page,
+              Space.lg - 2,
+              Space.md,
+              Space.lg - 2,
             ),
-            const SizedBox(width: 8),
-            LogControl(habit: habit, day: day),
-          ],
-        ),
+            child: Row(
+              children: [
+                HabitIcon(habit.icon, size: _iconSize),
+                const SizedBox(width: Space.lg),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        habit.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 2),
+                      _Subtitle(habit: habit, log: log, day: day),
+                      if (showBar) ...[
+                        const SizedBox(height: Space.sm),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(1),
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween(
+                              end: result.status == DayStatus.over
+                                  ? 1
+                                  : result.progress,
+                            ),
+                            duration: motion(context, 260),
+                            curve: easeOut,
+                            builder: (_, v, _) => LinearProgressIndicator(
+                              value: v,
+                              minHeight: 2,
+                              backgroundColor: t.line,
+                              color: result.status == DayStatus.over
+                                  ? t.over
+                                  : t.accent,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: Space.sm),
+                LogControl(habit: habit, day: day),
+              ],
+            ),
+          ),
+          Divider(indent: Space.page + _iconSize + Space.lg),
+        ],
       ),
     );
   }
@@ -128,10 +149,12 @@ class _Subtitle extends StatelessWidget {
       default:
         if (g != null && !byPeriod) {
           final lim = habit.goalMode == GoalMode.atMost ? 'máx. ' : '';
-          parts.add('${formatValue(habit, v)} / $lim${formatValue(habit, g)}');
+          parts.add(
+            _pair(formatValue(habit, v), '$lim${formatValue(habit, g)}'),
+          );
         } else if (byPeriod) {
           parts.add(
-            '${formatValue(habit, log.currentPeriodValue)} / ${formatValue(habit, g)} '
+            '${_pair(formatValue(habit, log.currentPeriodValue), formatValue(habit, g))} '
             '${habit.goalPeriod == GoalPeriod.week ? 'esta semana' : 'este mes'}',
           );
         } else if (v > 0) {
@@ -147,6 +170,15 @@ class _Subtitle extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
+  }
+
+  /// "2 km" y "3 km" → "2 / 3 km": la unidad no se repite.
+  static String _pair(String a, String b) {
+    final ia = a.indexOf(' '), ib = b.lastIndexOf(' ');
+    if (ia > 0 && ib > 0 && a.substring(ia) == b.substring(ib)) {
+      return '${a.substring(0, ia)} / $b';
+    }
+    return '$a / $b';
   }
 
   static String _short(String unit) => switch (unit) {

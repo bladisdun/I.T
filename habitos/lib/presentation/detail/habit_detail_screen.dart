@@ -32,9 +32,8 @@ class HabitDetailScreen extends StatelessWidget {
     final habit = c.habitById(habitId);
     if (habit == null) return const Scaffold(); // se acaba de eliminar
     final log = c.logOf(habit);
-    final color = habitColor(habit.colorIndex);
     final t = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
+    final text = Theme.of(context).textTheme;
     final streaks = log.streaks();
     final summary = log.summary();
     final isAbstain = habit.type == MeasureType.abstain;
@@ -43,17 +42,38 @@ class HabitDetailScreen extends StatelessWidget {
       _ => 'Por día activo',
     };
 
+    final topStats = isAbstain
+        ? [
+            ('Mejor racha', formatDuration(log.bestAbstained(DateTime.now()))),
+            ('Recaídas', '${log.entries.length}'),
+            ('Últimos 30 d', '${(log.completionRate() * 100).round()} %'),
+          ]
+        : [
+            ('Racha actual', '${streaks.current} ${streaks.unit}'),
+            ('Mejor racha', '${streaks.best} ${streaks.unit}'),
+            ('Últimos 30 d', '${(log.completionRate() * 100).round()} %'),
+          ];
+    final bottomStats = [
+      ('Días activos', '${summary.loggedDays}'),
+      if (habit.type.accumulates) ('Total', formatValue(habit, summary.total)),
+      if (habit.type != MeasureType.check)
+        (
+          avgLabel,
+          summary.loggedDays == 0 ? '—' : formatValue(habit, summary.average),
+        ),
+    ];
+
     return Scaffold(
       appBar: AppBar(
         actions: [
           IconButton(
             tooltip: 'Editar hábito',
-            icon: const Icon(LucideIcons.pencil),
+            icon: const Icon(LucideIcons.pencil, size: 20),
             onPressed: () => openHabitForm(context, habit: habit),
           ),
           IconButton(
             tooltip: 'Eliminar hábito',
-            icon: const Icon(LucideIcons.trash2),
+            icon: const Icon(LucideIcons.trash2, size: 20),
             onPressed: () async {
               final ok = await confirm(
                 context,
@@ -67,185 +87,105 @@ class HabitDetailScreen extends StatelessWidget {
               await c.deleteHabit(habit);
             },
           ),
+          const SizedBox(width: Space.xs),
         ],
       ),
       body: ContentWidth(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+          padding: const EdgeInsets.fromLTRB(
+            Space.page,
+            Space.sm,
+            Space.page,
+            Space.xxl,
+          ),
           children: [
             Row(
               children: [
-                EmojiBadge(habit, size: 56),
-                const SizedBox(width: 14),
+                HabitIcon(habit.icon, size: 56),
+                const SizedBox(width: Space.lg),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         habit.name,
-                        style: textTheme.titleLarge?.copyWith(fontSize: 24),
+                        style: text.titleLarge?.copyWith(
+                          fontSize: 26,
+                          letterSpacing: -0.8,
+                        ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: Space.xs),
                       Text(
                         '${habit.type.label}  ·  ${goalLabel(habit)}',
-                        style: textTheme.bodySmall,
+                        style: text.bodySmall,
                       ),
                     ],
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: Space.xl),
             if (isAbstain)
               Ticking(
-                builder: (_, now) => _Hero(
-                  value: formatDuration(log.abstainedFor(now)),
-                  caption: 'sin hacerlo',
-                  color: color,
-                ),
-              ),
-            Container(
-              decoration: BoxDecoration(
-                color: t.subtle,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Column(
-                children: [
-                  Row(
+                builder: (_, now) => Padding(
+                  padding: const EdgeInsets.only(bottom: Space.xl),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (isAbstain) ...[
-                        _Stat(
-                          'Mejor racha',
-                          formatDuration(log.bestAbstained(DateTime.now())),
+                      Text(
+                        formatDuration(log.abstainedFor(now)),
+                        style: TextStyle(
+                          fontFamily: 'InterDisplay',
+                          fontSize: 44,
+                          height: 1.05,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -1.6,
+                          fontFeatures: tabular,
+                          color: t.accent,
                         ),
-                        _Stat('Recaídas', '${log.entries.length}'),
-                      ] else ...[
-                        _Stat(
-                          'Racha actual',
-                          '${streaks.current} ${streaks.unit}',
-                        ),
-                        _Stat('Mejor racha', '${streaks.best} ${streaks.unit}'),
-                      ],
-                      _Stat(
-                        'Últimos 30 d',
-                        '${(log.completionRate() * 100).round()} %',
                       ),
+                      const SizedBox(height: Space.xs),
+                      Text('sin hacerlo', style: text.bodySmall),
                     ],
                   ),
-                  if (!isAbstain) ...[
-                    Divider(color: t.hairline),
-                    Row(
+                ),
+              ),
+            _StatGrid(rows: [topStats, if (!isAbstain) bottomStats]),
+            const SizedBox(height: Space.xxl),
+            _Section(
+              title: 'Registrar hoy',
+              trailing: LogControl(habit: habit, day: c.today),
+              child: Text(formatTodayLine(log, c.today), style: text.bodySmall),
+            ),
+            const SizedBox(height: Space.xxl),
+            _Section(
+              title: 'Últimas 18 semanas',
+              child: Heatmap(log: log),
+            ),
+            if (!isAbstain) ...[
+              const SizedBox(height: Space.xxl),
+              _Section(
+                title: 'Últimos 30 días',
+                child: DayBars(log: log),
+              ),
+            ],
+            const SizedBox(height: Space.xxl),
+            _Section(
+              title: isAbstain ? 'Recaídas' : 'Historial',
+              child: log.entries.isEmpty
+                  ? Text(
+                      isAbstain
+                          ? 'Sin recaídas desde que empezaste.'
+                          : 'Todavía no hay registros.',
+                      style: text.bodySmall,
+                    )
+                  : Column(
                       children: [
-                        for (final s in [
-                          _Stat('Días activos', '${summary.loggedDays}'),
-                          if (habit.type.accumulates)
-                            _Stat('Total', formatValue(habit, summary.total)),
-                          if (habit.type != MeasureType.check)
-                            _Stat(
-                              avgLabel,
-                              summary.loggedDays == 0
-                                  ? '—'
-                                  : formatValue(habit, summary.average),
-                            ),
-                        ])
-                          s,
-                        // Rellena hasta tres columnas para que el ancho no cambie.
-                        for (
-                          var i = 0;
-                          i <
-                              (habit.type == MeasureType.check
-                                  ? 2
-                                  : habit.type.accumulates
-                                  ? 0
-                                  : 1);
-                          i++
-                        )
-                          const Expanded(child: SizedBox()),
+                        for (final e in log.entries.take(40))
+                          _HistoryRow(habit: habit, entry: e),
                       ],
                     ),
-                  ],
-                ],
-              ),
             ),
-            const SizedBox(height: 24),
-            Text('Registrar hoy', style: textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    formatTodayLine(c.logOf(habit), c.today),
-                    style: textTheme.bodySmall,
-                  ),
-                ),
-                LogControl(habit: habit, day: c.today),
-              ],
-            ),
-            const SizedBox(height: 20),
-            Text('Últimas 18 semanas', style: textTheme.titleMedium),
-            const SizedBox(height: 12),
-            Heatmap(log: log, color: color),
-            if (!isAbstain) ...[
-              const SizedBox(height: 28),
-              Text('Últimos 30 días', style: textTheme.titleMedium),
-              const SizedBox(height: 12),
-              DayBars(log: log, color: color),
-            ],
-            const SizedBox(height: 28),
-            Text(
-              isAbstain ? 'Recaídas' : 'Historial',
-              style: textTheme.titleMedium,
-            ),
-            const SizedBox(height: 4),
-            if (log.entries.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(
-                  isAbstain
-                      ? 'Sin recaídas desde que empezaste.'
-                      : 'Todavía no hay registros.',
-                  style: textTheme.bodySmall,
-                ),
-              ),
-            for (final e in log.entries.take(40))
-              Row(
-                children: [
-                  SizedBox(
-                    width: 92,
-                    child: Text(
-                      '${shortDate(e.at)}, ${clock(e.at)}',
-                      style: textTheme.bodySmall,
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      isAbstain ? 'Recaída' : formatValue(habit, e.value),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Eliminar registro',
-                    iconSize: 18,
-                    color: t.muted,
-                    icon: const Icon(LucideIcons.x),
-                    onPressed: () {
-                      c.removeEntry(e);
-                      ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          SnackBar(
-                            duration: const Duration(seconds: 6),
-                            content: const Text('Registro eliminado'),
-                            action: SnackBarAction(
-                              label: 'Deshacer',
-                              onPressed: () => c.restoreEntry(e),
-                            ),
-                          ),
-                        );
-                    },
-                  ),
-                ],
-              ),
           ],
         ),
       ),
@@ -260,39 +200,63 @@ String formatTodayLine(HabitLog log, DateTime today) {
   return 'Hoy: ${formatValue(h, log.valueOn(today))}';
 }
 
-class _Hero extends StatelessWidget {
-  const _Hero({
-    required this.value,
-    required this.caption,
-    required this.color,
-  });
-  final String value, caption;
-  final Color color;
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.child, this.trailing});
+  final String title;
+  final Widget child;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(title, style: text.titleMedium)),
+            ?trailing,
+          ],
+        ),
+        const SizedBox(height: Space.md),
+        child,
+      ],
+    );
+  }
+}
+
+/// Cifras clave en rejilla separada por líneas finas (sin tarjeta de relleno).
+class _StatGrid extends StatelessWidget {
+  const _StatGrid({required this.rows});
+  final List<List<(String, String)>> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
     return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
       decoration: BoxDecoration(
-        color: tint(context, color, .12),
-        borderRadius: BorderRadius.circular(12),
+        border: Border.symmetric(horizontal: BorderSide(color: t.line)),
       ),
       child: Column(
         children: [
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 34,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.8,
-              color: habitInk(context, color),
-              fontFeatures: const [FontFeature.tabularFigures()],
+          for (var r = 0; r < rows.length; r++) ...[
+            if (r > 0) Divider(color: t.line),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < 3; i++) ...[
+                    if (i > 0) VerticalDivider(color: t.line, width: 1),
+                    Expanded(
+                      child: i < rows[r].length
+                          ? _Stat(rows[r][i].$1, rows[r][i].$2, first: i == 0)
+                          : const SizedBox(),
+                    ),
+                  ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 2),
-          Text(caption, style: Theme.of(context).textTheme.bodySmall),
+          ],
         ],
       ),
     );
@@ -300,31 +264,99 @@ class _Hero extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat(this.label, this.value);
+  const _Stat(this.label, this.value, {required this.first});
   final String label, value;
+  final bool first;
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.2,
-              ),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        first ? 0 : Space.md,
+        Space.lg,
+        Space.sm,
+        Space.lg,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: Space.xs),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.4,
+              fontFeatures: tabular,
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HistoryRow extends StatelessWidget {
+  const _HistoryRow({required this.habit, required this.entry});
+  final Habit habit;
+  final Entry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = HabitScope.read(context);
+    final t = context.tokens;
+    final text = Theme.of(context).textTheme;
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: t.line)),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 104,
+            child: Text(
+              '${shortDate(entry.at)}, ${clock(entry.at)}',
+              style: text.bodySmall?.copyWith(fontFeatures: tabular),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              habit.type == MeasureType.abstain
+                  ? 'Recaída'
+                  : formatValue(habit, entry.value),
+              style: text.bodyMedium?.copyWith(fontFeatures: tabular),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Eliminar registro',
+            iconSize: 18,
+            color: t.muted,
+            icon: const Icon(LucideIcons.x),
+            onPressed: () {
+              c.removeEntry(entry);
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    duration: const Duration(seconds: 6),
+                    content: const Text('Registro eliminado'),
+                    action: SnackBarAction(
+                      label: 'Deshacer',
+                      onPressed: () => c.restoreEntry(entry),
+                    ),
+                  ),
+                );
+            },
+          ),
+        ],
       ),
     );
   }

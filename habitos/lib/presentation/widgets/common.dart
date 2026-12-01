@@ -4,10 +4,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/dates.dart';
+import '../../core/habit_icons.dart';
 import '../../core/theme.dart';
-import '../../domain/habit.dart';
 
-/// Encabezado grande de página, al estilo Notion.
+/// Encabezado grande de pantalla.
 class PageHeader extends StatelessWidget {
   const PageHeader({
     super.key,
@@ -21,8 +21,14 @@ class PageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 8, 8),
+      padding: const EdgeInsets.fromLTRB(
+        Space.page,
+        Space.xl,
+        Space.sm,
+        Space.sm,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -32,14 +38,11 @@ class PageHeader extends StatelessWidget {
               children: [
                 Semantics(
                   header: true,
-                  child: Text(
-                    title,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
+                  child: Text(title, style: text.titleLarge),
                 ),
                 if (subtitle != null) ...[
-                  const SizedBox(height: 2),
-                  Text(subtitle!, style: Theme.of(context).textTheme.bodySmall),
+                  const SizedBox(height: Space.xs),
+                  Text(subtitle!, style: text.bodySmall),
                 ],
               ],
             ),
@@ -51,25 +54,23 @@ class PageHeader extends StatelessWidget {
   }
 }
 
-class EmojiBadge extends StatelessWidget {
-  const EmojiBadge(this.habit, {super.key, this.size = 40});
-  final Habit habit;
+/// Identidad de un hábito: su icono Lucide en un cuadrado con borde.
+class HabitIcon extends StatelessWidget {
+  const HabitIcon(this.iconKey, {super.key, this.size = 40});
+  final String iconKey;
   final double size;
 
   @override
   Widget build(BuildContext context) {
+    final t = context.tokens;
     return Container(
       width: size,
       height: size,
-      alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: tint(context, habitColor(habit.colorIndex), .14),
-        borderRadius: BorderRadius.circular(size * .24),
+        borderRadius: Radii.controlAll,
+        border: Border.all(color: t.line),
       ),
-      child: Text(
-        habit.emoji,
-        style: TextStyle(fontSize: size * .5, height: 1),
-      ),
+      child: Icon(habitIconData(iconKey), size: size * .48, color: t.ink),
     );
   }
 }
@@ -83,25 +84,25 @@ class MonthHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const SizedBox(width: 12),
+        const SizedBox(width: Space.page),
         Expanded(
           child: Text(
             monthTitle(month),
             style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontSize: 17),
+                ?.copyWith(fontSize: 16),
           ),
         ),
         IconButton(
           tooltip: 'Mes anterior',
-          icon: const Icon(LucideIcons.chevronLeft),
+          icon: const Icon(LucideIcons.chevronLeft, size: 20),
           onPressed: () => onChanged(addMonths(month, -1)),
         ),
         IconButton(
           tooltip: 'Mes siguiente',
-          icon: const Icon(LucideIcons.chevronRight),
+          icon: const Icon(LucideIcons.chevronRight, size: 20),
           onPressed: () => onChanged(addMonths(month, 1)),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: Space.sm),
       ],
     );
   }
@@ -142,14 +143,17 @@ Future<bool> confirm(
   final ok = await showDialog<bool>(
     context: context,
     builder: (_) => AlertDialog(
-      backgroundColor: context.tokens.bg,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       title: Text(
         title,
         style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 17),
       ),
-      content: body == null ? null : Text(body),
+      content: body == null
+          ? null
+          : Text(
+              body,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(fontSize: 14),
+            ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
@@ -158,7 +162,7 @@ Future<bool> confirm(
         TextButton(
           onPressed: () => Navigator.pop(context, true),
           style: destructive
-              ? TextButton.styleFrom(foregroundColor: overColor)
+              ? TextButton.styleFrom(foregroundColor: context.tokens.over)
               : null,
           child: Text(action),
         ),

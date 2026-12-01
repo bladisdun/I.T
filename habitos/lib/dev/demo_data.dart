@@ -16,8 +16,7 @@ Future<void> seedDemoData(HabitController c) async {
   final read = await make(
     Habit(
       name: 'Leer',
-      emoji: '📚',
-      colorIndex: 1,
+      icon: 'book-open',
       type: MeasureType.duration,
       goal: 30,
       startDate: start,
@@ -26,8 +25,7 @@ Future<void> seedDemoData(HabitController c) async {
   final water = await make(
     Habit(
       name: 'Beber agua',
-      emoji: '💧',
-      colorIndex: 1,
+      icon: 'droplet',
       type: MeasureType.count,
       unit: 'vasos',
       goal: 8,
@@ -37,8 +35,7 @@ Future<void> seedDemoData(HabitController c) async {
   final run = await make(
     Habit(
       name: 'Correr',
-      emoji: '🏃',
-      colorIndex: 5,
+      icon: 'footprints',
       type: MeasureType.quantity,
       unit: 'km',
       goal: 3,
@@ -49,8 +46,7 @@ Future<void> seedDemoData(HabitController c) async {
   final med = await make(
     Habit(
       name: 'Meditar',
-      emoji: '🧘',
-      colorIndex: 2,
+      icon: 'brain',
       type: MeasureType.check,
       startDate: start,
     ),
@@ -58,8 +54,7 @@ Future<void> seedDemoData(HabitController c) async {
   final wake = await make(
     Habit(
       name: 'Despertar temprano',
-      emoji: '☀️',
-      colorIndex: 6,
+      icon: 'sun',
       type: MeasureType.timeOfDay,
       goal: 390,
       goalMode: GoalMode.atMost,
@@ -69,8 +64,7 @@ Future<void> seedDemoData(HabitController c) async {
   final mood = await make(
     Habit(
       name: 'Ánimo',
-      emoji: '😊',
-      colorIndex: 3,
+      icon: 'smile',
       type: MeasureType.rating,
       startDate: start,
     ),
@@ -78,8 +72,7 @@ Future<void> seedDemoData(HabitController c) async {
   final social = await make(
     Habit(
       name: 'Redes sociales',
-      emoji: '📱',
-      colorIndex: 4,
+      icon: 'smartphone',
       type: MeasureType.duration,
       goal: 45,
       goalMode: GoalMode.atMost,
@@ -89,8 +82,7 @@ Future<void> seedDemoData(HabitController c) async {
   await make(
     Habit(
       name: 'Sin azúcar',
-      emoji: '🍬',
-      colorIndex: 0,
+      icon: 'candy',
       type: MeasureType.abstain,
       goal: 30,
       startDate: addDays(today, -12),

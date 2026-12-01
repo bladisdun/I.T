@@ -5,8 +5,10 @@ extension HabitMap on Habit {
   Map<String, Object?> toMap() => {
     'id': id,
     'name': name,
-    'emoji': emoji,
-    'color_index': colorIndex,
+    // La columna se llama `emoji` por herencia; ahora guarda la clave del icono.
+    'emoji': icon,
+    // Columna heredada: ya no hay color por hábito.
+    'color_index': 0,
     'type': type.name,
     'unit': unit,
     'goal': goal,
@@ -20,8 +22,7 @@ extension HabitMap on Habit {
   static Habit fromMap(Map<String, Object?> m) => Habit(
     id: m['id'] as int?,
     name: m['name'] as String,
-    emoji: m['emoji'] as String,
-    colorIndex: m['color_index'] as int,
+    icon: m['emoji'] as String,
     type: MeasureType.values.byName(m['type'] as String),
     unit: m['unit'] as String,
     goal: (m['goal'] as num?)?.toDouble(),

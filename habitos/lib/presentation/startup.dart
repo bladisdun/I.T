@@ -71,7 +71,7 @@ class _StartupError extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(LucideIcons.circleAlert, size: 36, color: overColor),
+          Icon(LucideIcons.circleAlert, size: 36, color: context.tokens.over),
           const SizedBox(height: 14),
           Text(
             'No se pudieron abrir tus hábitos',

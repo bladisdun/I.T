@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../application/habit_scope.dart';
 import '../../core/dates.dart';
+import '../../core/habit_icons.dart';
 import '../../core/theme.dart';
 import '../../domain/habit.dart';
 import '../../domain/measure_type.dart';
@@ -19,46 +20,6 @@ void openHabitForm(BuildContext context, {Habit? habit}) {
   );
 }
 
-const _emojis = [
-  '✨',
-  '💧',
-  '🏃',
-  '🧘',
-  '📚',
-  '✍️',
-  '💤',
-  '🥗',
-  '🍎',
-  '💪',
-  '🚶',
-  '🚴',
-  '🏊',
-  '🎸',
-  '🎨',
-  '💻',
-  '🧹',
-  '🪴',
-  '☀️',
-  '🌙',
-  '🧠',
-  '💊',
-  '🦷',
-  '🧴',
-  '☕',
-  '🚭',
-  '🍷',
-  '📵',
-  '🍬',
-  '🛍️',
-  '🎮',
-  '📱',
-  '😊',
-  '❤️',
-  '💰',
-  '🙏',
-  '🎯',
-];
-
 class HabitFormScreen extends StatefulWidget {
   const HabitFormScreen({super.key, this.habit});
   final Habit? habit;
@@ -72,8 +33,7 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
   late final _unit = TextEditingController(text: widget.habit?.unit ?? '');
   late final _goal = TextEditingController(text: _initialGoalText());
 
-  late String _emoji = widget.habit?.emoji ?? _emojis.first;
-  late int _color = widget.habit?.colorIndex ?? 0;
+  late String _icon = widget.habit?.icon ?? defaultHabitIcon;
   late MeasureType _type = widget.habit?.type ?? MeasureType.check;
   late bool _hasGoal = widget.habit?.goal != null;
   late GoalMode _mode = widget.habit?.goalMode ?? GoalMode.atLeast;
@@ -164,8 +124,7 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
     final habit = Habit(
       id: base.id,
       name: _name.text.trim(),
-      emoji: _emoji,
-      colorIndex: _color,
+      icon: _icon,
       type: _type,
       unit: unit,
       goal: _goalValue,
@@ -281,58 +240,33 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
               ),
             _label(context, 'Icono'),
             Wrap(
-              spacing: 2,
-              runSpacing: 2,
+              spacing: Space.xs,
+              runSpacing: Space.xs,
               children: [
-                for (final e in _emojis)
+                for (final entry in habitIcons.entries)
                   Pressable(
-                    minSize: 44,
-                    label: 'Icono $e',
-                    selected: _emoji == e,
-                    onTap: () => setState(() => _emoji = e),
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      alignment: Alignment.center,
+                    minSize: 48,
+                    label: 'Icono ${entry.key}',
+                    selected: _icon == entry.key,
+                    onTap: () => setState(() => _icon = entry.key),
+                    child: AnimatedContainer(
+                      duration: motion(context, 120),
+                      width: 44,
+                      height: 44,
                       decoration: BoxDecoration(
-                        color: _emoji == e
-                            ? tint(context, habitColor(_color), .18)
-                            : context.tokens.subtle,
-                        borderRadius: BorderRadius.circular(10),
-                        border: _emoji == e
-                            ? Border.all(color: habitColor(_color), width: 1.5)
-                            : null,
+                        color: _icon == entry.key ? context.tokens.ink : null,
+                        borderRadius: Radii.controlAll,
+                        border: _icon == entry.key
+                            ? null
+                            : Border.all(color: context.tokens.line),
                       ),
-                      child: Text(e, style: const TextStyle(fontSize: 20)),
-                    ),
-                  ),
-              ],
-            ),
-            _label(context, 'Color'),
-            Wrap(
-              spacing: 4,
-              runSpacing: 4,
-              children: [
-                for (var i = 0; i < habitColors.length; i++)
-                  Pressable(
-                    minSize: 44,
-                    selected: _color == i,
-                    label: 'Color ${i + 1}',
-                    onTap: () => setState(() => _color = i),
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: habitColors[i],
-                        shape: BoxShape.circle,
+                      child: Icon(
+                        entry.value,
+                        size: 20,
+                        color: _icon == entry.key
+                            ? context.tokens.bg
+                            : context.tokens.ink,
                       ),
-                      child: _color == i
-                          ? Icon(
-                              LucideIcons.check,
-                              size: 18,
-                              color: readableOn(habitColors[i]),
-                            )
-                          : null,
                     ),
                   ),
               ],
@@ -480,8 +414,11 @@ class _TypeGrid extends StatelessWidget {
                   height: 44,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: m == selected ? t.ink : t.subtle,
-                    borderRadius: BorderRadius.circular(10),
+                    color: m == selected ? t.ink : null,
+                    borderRadius: Radii.controlAll,
+                    border: m == selected
+                        ? null
+                        : Border.all(color: t.lineStrong),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -489,7 +426,7 @@ class _TypeGrid extends StatelessWidget {
                       Icon(
                         _typeIcons[m],
                         size: 18,
-                        color: m == selected ? t.bg : t.muted,
+                        color: m == selected ? t.bg : t.ink,
                       ),
                       const SizedBox(width: 8),
                       Text(
