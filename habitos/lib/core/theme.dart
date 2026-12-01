@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Colores neutros de la interfaz (inspirados en Notion).
@@ -172,6 +173,11 @@ ThemeData buildTheme(Brightness brightness) {
           color: s.contains(WidgetState.selected) ? t.ink : t.muted,
         ),
       ),
+    ),
+    // Botones de volver y cerrar de las barras superiores, también en Lucide.
+    actionIconTheme: ActionIconThemeData(
+      backButtonIconBuilder: (_) => const Icon(LucideIcons.arrowLeft),
+      closeButtonIconBuilder: (_) => const Icon(LucideIcons.x),
     ),
     navigationRailTheme: NavigationRailThemeData(
       backgroundColor: t.bg,

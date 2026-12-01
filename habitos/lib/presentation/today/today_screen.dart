@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../application/habit_scope.dart';
@@ -44,7 +45,7 @@ class _TodayScreenState extends State<TodayScreen> {
             actions: [
               IconButton(
                 tooltip: 'Nuevo hábito',
-                icon: const Icon(Icons.add),
+                icon: const Icon(LucideIcons.plus),
                 onPressed: () => openHabitForm(context),
               ),
               _MenuButton(),
@@ -188,7 +189,7 @@ class _EmptyState extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.spa_outlined, size: 40, color: context.tokens.muted),
+          Icon(LucideIcons.sprout, size: 40, color: context.tokens.muted),
           const SizedBox(height: 12),
           Text(
             'Aún no tienes hábitos',
@@ -215,7 +216,7 @@ class _MenuButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopupMenuButton<String>(
       tooltip: 'Más opciones',
-      icon: const Icon(Icons.more_horiz),
+      icon: const Icon(LucideIcons.ellipsis),
       color: context.tokens.bg,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

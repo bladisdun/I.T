@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  lucide_icons_flutter: ^4.0.5
   material_ui: ^1.1.0
   path: ^1.9.1
   sqflite: ^2.4.6

@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../application/habit_scope.dart';
@@ -327,7 +328,7 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
                       ),
                       child: _color == i
                           ? Icon(
-                              Icons.check_rounded,
+                              LucideIcons.check,
                               size: 18,
                               color: readableOn(habitColors[i]),
                             )
@@ -380,7 +381,7 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
               if (_type == MeasureType.timeOfDay)
                 OutlinedButton.icon(
                   onPressed: _pickTime,
-                  icon: const Icon(Icons.schedule),
+                  icon: const Icon(LucideIcons.clock),
                   label: Text(
                     '${_mode == GoalMode.atMost ? 'Antes de' : 'Después de'} ${formatClockMinutes((_goalTime.hour * 60 + _goalTime.minute).toDouble())}',
                   ),
@@ -425,7 +426,7 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
             ),
             OutlinedButton.icon(
               onPressed: _pickDate,
-              icon: const Icon(Icons.event),
+              icon: const Icon(LucideIcons.calendar),
               label: Text(
                 sameDay(_start, DateTime.now()) ? 'Hoy' : longDate(_start),
               ),
@@ -444,13 +445,13 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
 }
 
 const _typeIcons = {
-  MeasureType.check: Icons.check_circle_outline,
-  MeasureType.count: Icons.tag,
-  MeasureType.quantity: Icons.straighten,
-  MeasureType.duration: Icons.timer_outlined,
-  MeasureType.abstain: Icons.hourglass_empty,
-  MeasureType.rating: Icons.star_outline_rounded,
-  MeasureType.timeOfDay: Icons.schedule,
+  MeasureType.check: LucideIcons.circleCheck,
+  MeasureType.count: LucideIcons.hash,
+  MeasureType.quantity: LucideIcons.ruler,
+  MeasureType.duration: LucideIcons.timer,
+  MeasureType.abstain: LucideIcons.hourglass,
+  MeasureType.rating: LucideIcons.star,
+  MeasureType.timeOfDay: LucideIcons.clock,
 };
 
 class _TypeGrid extends StatelessWidget {

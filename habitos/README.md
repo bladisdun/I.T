@@ -103,6 +103,10 @@ con verbos directos y estados vacíos que invitan a actuar.
 Recordatorios (notificaciones locales), widget de pantalla de inicio, archivar hábitos,
 reordenar por arrastre, exportar a archivo, ícono propio de la app.
 
+## Iconos y referencias de diseño
+
+Los iconos de interfaz son [Lucide](https://lucide.dev) (`lucide_icons_flutter`). Los emojis de cada hábito son contenido del usuario. El análisis del sistema de diseño de Vercel y qué aplicar está en `docs/analisis-vercel-geist.md`.
+
 ## Estándares de trabajo
 
 Las reglas de diseño, UX, accesibilidad y calidad que guían este proyecto están en `CLAUDE.md`.

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/dates.dart';
@@ -92,12 +93,12 @@ class MonthHeader extends StatelessWidget {
         ),
         IconButton(
           tooltip: 'Mes anterior',
-          icon: const Icon(Icons.chevron_left),
+          icon: const Icon(LucideIcons.chevronLeft),
           onPressed: () => onChanged(addMonths(month, -1)),
         ),
         IconButton(
           tooltip: 'Mes siguiente',
-          icon: const Icon(Icons.chevron_right),
+          icon: const Icon(LucideIcons.chevronRight),
           onPressed: () => onChanged(addMonths(month, 1)),
         ),
         const SizedBox(width: 4),

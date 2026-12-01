@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../application/habit_scope.dart';
@@ -47,12 +48,12 @@ class HabitDetailScreen extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Editar hábito',
-            icon: const Icon(Icons.edit_outlined),
+            icon: const Icon(LucideIcons.pencil),
             onPressed: () => openHabitForm(context, habit: habit),
           ),
           IconButton(
             tooltip: 'Eliminar hábito',
-            icon: const Icon(Icons.delete_outline),
+            icon: const Icon(LucideIcons.trash2),
             onPressed: () async {
               final ok = await confirm(
                 context,
@@ -226,7 +227,7 @@ class HabitDetailScreen extends StatelessWidget {
                     tooltip: 'Eliminar registro',
                     iconSize: 18,
                     color: t.muted,
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(LucideIcons.x),
                     onPressed: () {
                       c.removeEntry(e);
                       ScaffoldMessenger.of(context)

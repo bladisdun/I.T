@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../application/habit_scope.dart';
@@ -39,7 +40,7 @@ class LogControl extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             _RoundButton(
-              icon: Icons.remove,
+              icon: LucideIcons.minus,
               label: 'Quitar uno a ${habit.name}',
               onTap: value > 0 ? () => c.removeLastOn(habit, day) : null,
             ),
@@ -56,7 +57,7 @@ class LogControl extends StatelessWidget {
               ),
             ),
             _RoundButton(
-              icon: Icons.add,
+              icon: LucideIcons.plus,
               label: 'Sumar uno a ${habit.name}',
               color: color,
               onTap: () => c.add(habit, day, 1),
@@ -66,7 +67,7 @@ class LogControl extends StatelessWidget {
 
       case MeasureType.quantity:
         return _RoundButton(
-          icon: Icons.add,
+          icon: LucideIcons.plus,
           label: 'Registrar cantidad de ${habit.name}',
           color: color,
           onTap: () async {
@@ -85,7 +86,7 @@ class LogControl extends StatelessWidget {
         if (start != null && isToday) {
           return Ticking(
             builder: (_, now) => _Pill(
-              icon: Icons.stop_rounded,
+              icon: LucideIcons.square,
               label: formatStopwatch(now.difference(start)),
               semantics: 'Detener cronómetro de ${habit.name}',
               color: color,
@@ -98,7 +99,7 @@ class LogControl extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             _RoundButton(
-              icon: Icons.add,
+              icon: LucideIcons.plus,
               label: 'Añadir minutos a ${habit.name}',
               onTap: () async {
                 final v = await askNumber(
@@ -112,7 +113,7 @@ class LogControl extends StatelessWidget {
             ),
             if (isToday)
               _RoundButton(
-                icon: Icons.play_arrow_rounded,
+                icon: LucideIcons.play,
                 label: 'Iniciar cronómetro de ${habit.name}',
                 color: color,
                 onTap: () => c.startTimer(habit),
@@ -135,7 +136,7 @@ class LogControl extends StatelessWidget {
           );
         }
         return _Pill(
-          icon: Icons.replay_rounded,
+          icon: LucideIcons.rotateCcw,
           label: 'Reiniciar',
           semantics: 'Reiniciar contador de ${habit.name}',
           color: color,
@@ -156,7 +157,7 @@ class LogControl extends StatelessWidget {
       case MeasureType.rating:
         final logged = log.loggedOn(day);
         return _Pill(
-          icon: logged ? Icons.star_rounded : Icons.star_outline_rounded,
+          icon: logged ? LucideIcons.star : LucideIcons.star,
           label: logged ? '${value.toInt()} / 5' : 'Valorar',
           semantics: logged
               ? 'Valoración de ${habit.name}: ${value.toInt()} de 5. Cambiar'
@@ -176,7 +177,7 @@ class LogControl extends StatelessWidget {
       case MeasureType.timeOfDay:
         final logged = log.loggedOn(day);
         return _Pill(
-          icon: logged ? null : Icons.schedule,
+          icon: logged ? null : LucideIcons.clock,
           label: logged ? formatClockMinutes(value) : 'Registrar',
           semantics: logged
               ? 'Hora de ${habit.name}: ${formatClockMinutes(value)}. Cambiar'
@@ -234,7 +235,7 @@ class _CheckCircle extends StatelessWidget {
           ),
         ),
         child: done
-            ? Icon(Icons.check_rounded, size: 18, color: readableOn(color))
+            ? Icon(LucideIcons.check, size: 18, color: readableOn(color))
             : null,
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../application/habit_scope.dart';
@@ -101,7 +102,7 @@ class _Entries extends StatelessWidget {
                   tooltip: 'Eliminar registro',
                   iconSize: 18,
                   color: context.tokens.muted,
-                  icon: const Icon(Icons.close),
+                  icon: const Icon(LucideIcons.x),
                   onPressed: () => c.removeEntry(e),
                 ),
               ],

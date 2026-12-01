@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app.dart';
@@ -70,7 +71,7 @@ class _StartupError extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.error_outline, size: 36, color: overColor),
+          Icon(LucideIcons.circleAlert, size: 36, color: overColor),
           const SizedBox(height: 14),
           Text(
             'No se pudieron abrir tus hábitos',

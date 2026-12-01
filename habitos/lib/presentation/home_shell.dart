@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'calendar/calendar_screen.dart';
@@ -9,21 +10,9 @@ import 'widgets/common.dart';
 const _railBreakpoint = 600.0;
 
 const _destinations = [
-  (
-    icon: Icons.check_circle_outline,
-    selected: Icons.check_circle,
-    label: 'Hoy',
-  ),
-  (
-    icon: Icons.grid_view_outlined,
-    selected: Icons.grid_view_rounded,
-    label: 'Tabla',
-  ),
-  (
-    icon: Icons.calendar_month_outlined,
-    selected: Icons.calendar_month,
-    label: 'Calendario',
-  ),
+  (icon: LucideIcons.circleCheck, label: 'Hoy'),
+  (icon: LucideIcons.layoutGrid, label: 'Tabla'),
+  (icon: LucideIcons.calendarDays, label: 'Calendario'),
 ];
 
 class HomeShell extends StatefulWidget {
@@ -64,7 +53,6 @@ class _HomeShellState extends State<HomeShell> {
                       for (final d in _destinations)
                         NavigationRailDestination(
                           icon: Icon(d.icon),
-                          selectedIcon: Icon(d.selected),
                           label: Text(d.label),
                         ),
                     ],
@@ -87,11 +75,7 @@ class _HomeShellState extends State<HomeShell> {
               onDestinationSelected: (i) => setState(() => _index = i),
               destinations: [
                 for (final d in _destinations)
-                  NavigationDestination(
-                    icon: Icon(d.icon),
-                    selectedIcon: Icon(d.selected),
-                    label: d.label,
-                  ),
+                  NavigationDestination(icon: Icon(d.icon), label: d.label),
               ],
             ),
           ),
