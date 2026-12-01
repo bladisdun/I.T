@@ -173,6 +173,24 @@ ThemeData buildTheme(Brightness brightness) {
         ),
       ),
     ),
+    navigationRailTheme: NavigationRailThemeData(
+      backgroundColor: t.bg,
+      indicatorColor: t.subtle,
+      useIndicator: true,
+      minWidth: 88,
+      selectedLabelTextStyle: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        color: t.ink,
+      ),
+      unselectedLabelTextStyle: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+        color: t.muted,
+      ),
+      selectedIconTheme: IconThemeData(size: 22, color: t.ink),
+      unselectedIconTheme: IconThemeData(size: 22, color: t.muted),
+    ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: t.bg,
       surfaceTintColor: Colors.transparent,

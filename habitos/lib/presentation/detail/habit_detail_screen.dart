@@ -68,169 +68,185 @@ class HabitDetailScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
-        children: [
-          Row(
-            children: [
-              EmojiBadge(habit, size: 56),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      habit.name,
-                      style: textTheme.titleLarge?.copyWith(fontSize: 24),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${habit.type.label}  ·  ${goalLabel(habit)}',
-                      style: textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          if (isAbstain)
-            Ticking(
-              builder: (_, now) => _Hero(
-                value: formatDuration(log.abstainedFor(now)),
-                caption: 'sin hacerlo',
-                color: color,
-              ),
-            ),
-          Container(
-            decoration: BoxDecoration(
-              color: t.subtle,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    if (isAbstain) ...[
-                      _Stat(
-                        'Mejor racha',
-                        formatDuration(log.bestAbstained(DateTime.now())),
-                      ),
-                      _Stat('Recaídas', '${log.entries.length}'),
-                    ] else ...[
-                      _Stat(
-                        'Racha actual',
-                        '${streaks.current} ${streaks.unit}',
-                      ),
-                      _Stat('Mejor racha', '${streaks.best} ${streaks.unit}'),
-                    ],
-                    _Stat(
-                      'Últimos 30 d',
-                      '${(log.completionRate() * 100).round()} %',
-                    ),
-                  ],
-                ),
-                if (!isAbstain) ...[
-                  Divider(color: t.hairline),
-                  Row(
-                    children: [
-                      for (final s in [
-                        _Stat('Días activos', '${summary.loggedDays}'),
-                        if (habit.type.accumulates)
-                          _Stat('Total', formatValue(habit, summary.total)),
-                        if (habit.type != MeasureType.check)
-                          _Stat(
-                            avgLabel,
-                            summary.loggedDays == 0
-                                ? '—'
-                                : formatValue(habit, summary.average),
-                          ),
-                      ])
-                        s,
-                      // Rellena hasta tres columnas para que el ancho no cambie.
-                      for (
-                        var i = 0;
-                        i <
-                            (habit.type == MeasureType.check
-                                ? 2
-                                : habit.type.accumulates
-                                ? 0
-                                : 1);
-                        i++
-                      )
-                        const Expanded(child: SizedBox()),
-                    ],
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text('Registrar hoy', style: textTheme.titleMedium),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  formatTodayLine(c.logOf(habit), c.today),
-                  style: textTheme.bodySmall,
-                ),
-              ),
-              LogControl(habit: habit, day: c.today),
-            ],
-          ),
-          const SizedBox(height: 20),
-          Text('Últimas 18 semanas', style: textTheme.titleMedium),
-          const SizedBox(height: 12),
-          Heatmap(log: log, color: color),
-          if (!isAbstain) ...[
-            const SizedBox(height: 28),
-            Text('Últimos 30 días', style: textTheme.titleMedium),
-            const SizedBox(height: 12),
-            DayBars(log: log, color: color),
-          ],
-          const SizedBox(height: 28),
-          Text(
-            isAbstain ? 'Recaídas' : 'Historial',
-            style: textTheme.titleMedium,
-          ),
-          const SizedBox(height: 4),
-          if (log.entries.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(
-                isAbstain
-                    ? 'Sin recaídas desde que empezaste.'
-                    : 'Todavía no hay registros.',
-                style: textTheme.bodySmall,
-              ),
-            ),
-          for (final e in log.entries.take(40))
+      body: ContentWidth(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+          children: [
             Row(
               children: [
-                SizedBox(
-                  width: 92,
+                EmojiBadge(habit, size: 56),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        habit.name,
+                        style: textTheme.titleLarge?.copyWith(fontSize: 24),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${habit.type.label}  ·  ${goalLabel(habit)}',
+                        style: textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            if (isAbstain)
+              Ticking(
+                builder: (_, now) => _Hero(
+                  value: formatDuration(log.abstainedFor(now)),
+                  caption: 'sin hacerlo',
+                  color: color,
+                ),
+              ),
+            Container(
+              decoration: BoxDecoration(
+                color: t.subtle,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      if (isAbstain) ...[
+                        _Stat(
+                          'Mejor racha',
+                          formatDuration(log.bestAbstained(DateTime.now())),
+                        ),
+                        _Stat('Recaídas', '${log.entries.length}'),
+                      ] else ...[
+                        _Stat(
+                          'Racha actual',
+                          '${streaks.current} ${streaks.unit}',
+                        ),
+                        _Stat('Mejor racha', '${streaks.best} ${streaks.unit}'),
+                      ],
+                      _Stat(
+                        'Últimos 30 d',
+                        '${(log.completionRate() * 100).round()} %',
+                      ),
+                    ],
+                  ),
+                  if (!isAbstain) ...[
+                    Divider(color: t.hairline),
+                    Row(
+                      children: [
+                        for (final s in [
+                          _Stat('Días activos', '${summary.loggedDays}'),
+                          if (habit.type.accumulates)
+                            _Stat('Total', formatValue(habit, summary.total)),
+                          if (habit.type != MeasureType.check)
+                            _Stat(
+                              avgLabel,
+                              summary.loggedDays == 0
+                                  ? '—'
+                                  : formatValue(habit, summary.average),
+                            ),
+                        ])
+                          s,
+                        // Rellena hasta tres columnas para que el ancho no cambie.
+                        for (
+                          var i = 0;
+                          i <
+                              (habit.type == MeasureType.check
+                                  ? 2
+                                  : habit.type.accumulates
+                                  ? 0
+                                  : 1);
+                          i++
+                        )
+                          const Expanded(child: SizedBox()),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text('Registrar hoy', style: textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Expanded(
                   child: Text(
-                    '${shortDate(e.at)}, ${clock(e.at)}',
+                    formatTodayLine(c.logOf(habit), c.today),
                     style: textTheme.bodySmall,
                   ),
                 ),
-                Expanded(
-                  child: Text(
-                    isAbstain ? 'Recaída' : formatValue(habit, e.value),
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Eliminar registro',
-                  iconSize: 18,
-                  color: t.muted,
-                  icon: const Icon(Icons.close),
-                  onPressed: () => c.removeEntry(e),
-                ),
+                LogControl(habit: habit, day: c.today),
               ],
             ),
-        ],
+            const SizedBox(height: 20),
+            Text('Últimas 18 semanas', style: textTheme.titleMedium),
+            const SizedBox(height: 12),
+            Heatmap(log: log, color: color),
+            if (!isAbstain) ...[
+              const SizedBox(height: 28),
+              Text('Últimos 30 días', style: textTheme.titleMedium),
+              const SizedBox(height: 12),
+              DayBars(log: log, color: color),
+            ],
+            const SizedBox(height: 28),
+            Text(
+              isAbstain ? 'Recaídas' : 'Historial',
+              style: textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            if (log.entries.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  isAbstain
+                      ? 'Sin recaídas desde que empezaste.'
+                      : 'Todavía no hay registros.',
+                  style: textTheme.bodySmall,
+                ),
+              ),
+            for (final e in log.entries.take(40))
+              Row(
+                children: [
+                  SizedBox(
+                    width: 92,
+                    child: Text(
+                      '${shortDate(e.at)}, ${clock(e.at)}',
+                      style: textTheme.bodySmall,
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      isAbstain ? 'Recaída' : formatValue(habit, e.value),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Eliminar registro',
+                    iconSize: 18,
+                    color: t.muted,
+                    icon: const Icon(Icons.close),
+                    onPressed: () {
+                      c.removeEntry(e);
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(
+                            duration: const Duration(seconds: 6),
+                            content: const Text('Registro eliminado'),
+                            action: SnackBarAction(
+                              label: 'Deshacer',
+                              onPressed: () => c.restoreEntry(e),
+                            ),
+                          ),
+                        );
+                    },
+                  ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }

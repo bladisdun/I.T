@@ -177,3 +177,19 @@ void showMessage(BuildContext context, String text) {
 /// el escalado de texto; el resto de la app escala completo.
 Widget capTextScale(Widget child, {double max = 1.3}) =>
     MediaQuery.withClampedTextScaling(maxScaleFactor: max, child: child);
+
+/// Limita el ancho del contenido en tabletas y teléfonos en horizontal.
+class ContentWidth extends StatelessWidget {
+  const ContentWidth({super.key, required this.child, this.maxWidth = 720});
+  final Widget child;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topCenter,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: child,
+    ),
+  );
+}

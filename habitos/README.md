@@ -102,3 +102,9 @@ con verbos directos y estados vacíos que invitan a actuar.
 
 Recordatorios (notificaciones locales), widget de pantalla de inicio, archivar hábitos,
 reordenar por arrastre, exportar a archivo, ícono propio de la app.
+
+## Estándares de trabajo
+
+Las reglas de diseño, UX, accesibilidad y calidad que guían este proyecto están en `CLAUDE.md`.
+En pantallas ≥600 dp (tabletas y teléfono en horizontal) la navegación pasa a un riel lateral y el
+contenido se limita a 720 dp.

@@ -1,4 +1,5 @@
 import 'dart:ui' show Size;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habitos/app.dart';
 import 'package:habitos/application/habit_controller.dart';
@@ -19,7 +20,9 @@ Future<void> openTab(WidgetTester t, String label) async {
 
 void main() {
   for (final tab in ['Hoy', 'Tabla', 'Calendario']) {
-    testWidgets('$tab: zonas táctiles de 48 dp y controles con nombre', (t) async {
+    testWidgets('$tab: zonas táctiles de 48 dp y controles con nombre', (
+      t,
+    ) async {
       final handle = t.ensureSemantics();
       await t.binding.setSurfaceSize(const Size(390, 844));
       await t.pumpWidget(HabitosApp(controller: await demo()));

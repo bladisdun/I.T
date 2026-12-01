@@ -132,6 +132,15 @@ class HabitController extends ChangeNotifier {
     _reindex();
   }
 
+  /// Vuelve a guardar un registro eliminado (deshacer).
+  Future<void> restoreEntry(Entry e) async {
+    final saved = await _repo.saveEntry(
+      Entry(habitId: e.habitId, at: e.at, value: e.value, note: e.note),
+    );
+    _entries = [..._entries, saved];
+    _reindex();
+  }
+
   /// Quita el último registro del día (deshacer un "+1").
   Future<void> removeLastOn(Habit h, DateTime day) async {
     final es = logOf(h).entriesOn(day);

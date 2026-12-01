@@ -50,13 +50,14 @@ class _TodayScreenState extends State<TodayScreen> {
               _MenuButton(),
             ],
           ),
-          capTextScale(
-            _DayStrip(
-              selected: day,
-              today: c.today,
-              onSelect: (d) => setState(() => _selected = d),
+          if (!c.isEmpty)
+            capTextScale(
+              _DayStrip(
+                selected: day,
+                today: c.today,
+                onSelect: (d) => setState(() => _selected = d),
+              ),
             ),
-          ),
           if (habits.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
