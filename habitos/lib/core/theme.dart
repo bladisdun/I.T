@@ -23,7 +23,7 @@ class Tokens {
     subtle: Color(0xFFF7F6F3),
     hairline: Color(0xFFE9E9E7),
     ink: Color(0xFF37352F),
-    muted: Color(0xFF787774),
+    muted: Color(0xFF6B6A65), // 5,4:1 sobre blanco
   );
   static const dark = Tokens(
     bg: Color(0xFF191919),
@@ -61,6 +61,36 @@ Color tint(BuildContext context, Color color, double intensity) =>
     Color.alphaBlend(color.withValues(alpha: intensity), context.tokens.bg);
 
 const _overColor = Color(0xFFD44C47);
+
+const _darkInk = Color(0xFF1F1D1A);
+
+/// Texto (blanco o tinta oscura) con mejor contraste sobre [bg].
+Color readableOn(Color bg) {
+  final l = bg.computeLuminance();
+  final white = 1.05 / (l + .05);
+  final dark = (l + .05) / (_darkInk.computeLuminance() + .05);
+  return white >= dark ? Colors.white : _darkInk;
+}
+
+/// Versión del color del hábito apta para texto e iconos sobre su propio tinte
+/// (los colores base son pastel y no llegan a 4,5:1 como texto).
+Color habitInk(BuildContext context, Color color) {
+  final dark = Theme.of(context).brightness == Brightness.dark;
+  return Color.lerp(
+    color,
+    dark ? Colors.white : Colors.black,
+    dark ? .35 : .38,
+  )!;
+}
+
+/// Duración de micro-interacciones; 0 si el usuario pidió reducir animaciones.
+Duration motion(BuildContext context, [int ms = 150]) =>
+    MediaQuery.disableAnimationsOf(context)
+    ? Duration.zero
+    : Duration(milliseconds: ms);
+
+/// Curva ease-out fuerte para respuestas inmediatas.
+const easeOut = Cubic(0.23, 1, 0.32, 1);
 Color get overColor => _overColor;
 
 ThemeData buildTheme(Brightness brightness) {

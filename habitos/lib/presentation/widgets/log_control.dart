@@ -9,6 +9,7 @@ import '../../domain/measure_type.dart';
 import '../../domain/value_format.dart';
 import 'common.dart';
 import 'number_sheet.dart';
+import 'pressable.dart';
 
 /// El control con el que se registra un hábito, según cómo se mide.
 class LogControl extends StatelessWidget {
@@ -39,23 +40,24 @@ class LogControl extends StatelessWidget {
           children: [
             _RoundButton(
               icon: Icons.remove,
-              tooltip: 'Quitar uno',
+              label: 'Quitar uno a ${habit.name}',
               onTap: value > 0 ? () => c.removeLastOn(habit, day) : null,
             ),
             SizedBox(
-              width: 32,
+              width: 28,
               child: Text(
                 value.toInt().toString(),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
+                  fontFeatures: [FontFeature.tabularFigures()],
                 ),
               ),
             ),
             _RoundButton(
               icon: Icons.add,
-              tooltip: 'Sumar uno',
+              label: 'Sumar uno a ${habit.name}',
               color: color,
               onTap: () => c.add(habit, day, 1),
             ),
@@ -65,7 +67,7 @@ class LogControl extends StatelessWidget {
       case MeasureType.quantity:
         return _RoundButton(
           icon: Icons.add,
-          tooltip: 'Registrar cantidad',
+          label: 'Registrar cantidad de ${habit.name}',
           color: color,
           onTap: () async {
             final v = await askNumber(
@@ -85,6 +87,7 @@ class LogControl extends StatelessWidget {
             builder: (_, now) => _Pill(
               icon: Icons.stop_rounded,
               label: formatStopwatch(now.difference(start)),
+              semantics: 'Detener cronómetro de ${habit.name}',
               color: color,
               filled: true,
               onTap: () => c.stopTimer(habit),
@@ -96,7 +99,7 @@ class LogControl extends StatelessWidget {
           children: [
             _RoundButton(
               icon: Icons.add,
-              tooltip: 'Añadir minutos',
+              label: 'Añadir minutos a ${habit.name}',
               onTap: () async {
                 final v = await askNumber(
                   context,
@@ -107,15 +110,13 @@ class LogControl extends StatelessWidget {
                 if (v != null) c.add(habit, day, v);
               },
             ),
-            if (isToday) ...[
-              const SizedBox(width: 8),
+            if (isToday)
               _RoundButton(
                 icon: Icons.play_arrow_rounded,
-                tooltip: 'Iniciar cronómetro',
+                label: 'Iniciar cronómetro de ${habit.name}',
                 color: color,
                 onTap: () => c.startTimer(habit),
               ),
-            ],
           ],
         );
 
@@ -123,11 +124,11 @@ class LogControl extends StatelessWidget {
         if (!isToday) {
           final r = log.resultOn(day);
           return Text(
-            r.status == DayStatus.over
-                ? 'Recaída'
-                : r.status == DayStatus.none
-                ? ''
-                : 'Limpio',
+            switch (r.status) {
+              DayStatus.over => 'Recaída',
+              DayStatus.none => '',
+              _ => 'Limpio',
+            },
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
               color: r.status == DayStatus.over ? overColor : null,
             ),
@@ -136,6 +137,7 @@ class LogControl extends StatelessWidget {
         return _Pill(
           icon: Icons.replay_rounded,
           label: 'Reiniciar',
+          semantics: 'Reiniciar contador de ${habit.name}',
           color: color,
           onTap: () async {
             final ok = await confirm(
@@ -152,30 +154,23 @@ class LogControl extends StatelessWidget {
         );
 
       case MeasureType.rating:
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 1; i <= 5; i++)
-              Semantics(
-                button: true,
-                label: 'Valorar $i de 5',
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => c.setSingle(habit, day, i.toDouble()),
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: Container(
-                      width: 16,
-                      height: 16,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: i <= value ? color : context.tokens.hairline,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
+        final logged = log.loggedOn(day);
+        return _Pill(
+          icon: logged ? Icons.star_rounded : Icons.star_outline_rounded,
+          label: logged ? '${value.toInt()} / 5' : 'Valorar',
+          semantics: logged
+              ? 'Valoración de ${habit.name}: ${value.toInt()} de 5. Cambiar'
+              : 'Valorar ${habit.name}',
+          color: color,
+          filled: logged,
+          onTap: () async {
+            final v = await askRating(
+              context,
+              title: habit.name,
+              current: logged ? value.toInt() : null,
+            );
+            if (v != null) c.setSingle(habit, day, v.toDouble());
+          },
         );
 
       case MeasureType.timeOfDay:
@@ -183,6 +178,9 @@ class LogControl extends StatelessWidget {
         return _Pill(
           icon: logged ? null : Icons.schedule,
           label: logged ? formatClockMinutes(value) : 'Registrar',
+          semantics: logged
+              ? 'Hora de ${habit.name}: ${formatClockMinutes(value)}. Cambiar'
+              : 'Registrar hora de ${habit.name}',
           color: color,
           filled: logged,
           onTap: () async {
@@ -216,34 +214,28 @@ class _CheckCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      checked: done,
+    return Pressable(
       label: label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            width: 26,
-            height: 26,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: done ? color : Colors.transparent,
-              border: Border.all(
-                color: done
-                    ? color
-                    : context.tokens.muted.withValues(alpha: .5),
-                width: 1.5,
-              ),
-            ),
-            child: done
-                ? const Icon(Icons.check_rounded, size: 17, color: Colors.white)
-                : null,
+      checked: done,
+      haptic: true,
+      pressedScale: .9,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: motion(context, 160),
+        curve: easeOut,
+        width: 28,
+        height: 28,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: done ? color : Colors.transparent,
+          border: Border.all(
+            color: done ? color : context.tokens.muted.withValues(alpha: .6),
+            width: 1.5,
           ),
         ),
+        child: done
+            ? Icon(Icons.check_rounded, size: 18, color: readableOn(color))
+            : null,
       ),
     );
   }
@@ -253,41 +245,32 @@ class _RoundButton extends StatelessWidget {
   const _RoundButton({
     required this.icon,
     required this.onTap,
+    required this.label,
     this.color,
-    this.tooltip,
   });
   final IconData icon;
   final VoidCallback? onTap;
   final Color? color;
-  final String? tooltip;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    final enabled = onTap != null;
     final t = context.tokens;
-    return Tooltip(
-      message: tooltip ?? '',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(4),
-          child: Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              color: color != null ? tint(context, color!, .14) : t.subtle,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              icon,
-              size: 20,
-              color: !enabled
-                  ? t.muted.withValues(alpha: .4)
-                  : (color ?? t.ink),
-            ),
-          ),
+    final fg = onTap == null
+        ? t.muted.withValues(alpha: .45)
+        : (color != null ? habitInk(context, color!) : t.ink);
+    return Pressable(
+      label: label,
+      haptic: true,
+      onTap: onTap,
+      child: Container(
+        width: 34,
+        height: 34,
+        decoration: BoxDecoration(
+          color: color != null ? tint(context, color!, .14) : t.subtle,
+          borderRadius: BorderRadius.circular(9),
         ),
+        child: Icon(icon, size: 21, color: fg),
       ),
     );
   }
@@ -298,10 +281,11 @@ class _Pill extends StatelessWidget {
     required this.label,
     required this.color,
     required this.onTap,
+    required this.semantics,
     this.icon,
     this.filled = false,
   });
-  final String label;
+  final String label, semantics;
   final IconData? icon;
   final Color color;
   final bool filled;
@@ -309,37 +293,36 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = filled ? Colors.white : color;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    final bg = filled ? color : tint(context, color, .14);
+    final fg = filled ? readableOn(color) : habitInk(context, color);
+    return Pressable(
+      label: semantics,
+      haptic: true,
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(4),
-        child: Container(
-          height: 32,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            color: filled ? color : tint(context, color, .14),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 18, color: fg),
-                const SizedBox(width: 4),
-              ],
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: fg,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
+      child: Container(
+        height: 34,
+        padding: const EdgeInsets.symmetric(horizontal: 11),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(9),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 18, color: fg),
+              const SizedBox(width: 4),
             ],
-          ),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: fg,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
         ),
       ),
     );

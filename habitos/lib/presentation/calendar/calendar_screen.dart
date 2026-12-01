@@ -5,9 +5,11 @@ import '../../core/dates.dart';
 import '../../core/theme.dart';
 import '../../domain/habit.dart';
 import '../../domain/habit_log.dart';
+import '../../domain/measure_type.dart';
 import '../../domain/value_format.dart';
 import '../widgets/common.dart';
 import '../widgets/day_sheet.dart';
+import '../widgets/pressable.dart';
 
 /// Calendario mensual: de todos los hábitos a la vez o de uno en concreto.
 class CalendarScreen extends StatefulWidget {
@@ -45,7 +47,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             )
           else ...[
             SizedBox(
-              height: 40,
+              height: 48,
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -70,7 +72,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               onChanged: (m) => setState(() => _month = m),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
               child: Row(
                 children: [
                   for (final w in weekdayInitials)
@@ -86,22 +88,24 @@ class _CalendarScreenState extends State<CalendarScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
               child: GridView.count(
                 crossAxisCount: 7,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 4,
-                crossAxisSpacing: 4,
-                childAspectRatio: .86,
+                mainAxisSpacing: 0,
+                crossAxisSpacing: 0,
+                childAspectRatio: .92,
                 children: [
                   for (var i = 0; i < total; i++)
                     if (i < lead || i - lead >= daysInMonth(month))
                       const SizedBox.shrink()
                     else
-                      _DayCell(
-                        day: DateTime(month.year, month.month, i - lead + 1),
-                        habit: selected,
+                      capTextScale(
+                        _DayCell(
+                          day: DateTime(month.year, month.month, i - lead + 1),
+                          habit: selected,
+                        ),
                       ),
                 ],
               ),
@@ -127,24 +131,25 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return Padding(
-      padding: const EdgeInsets.only(right: 6),
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: selected ? t.ink : t.subtle,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: selected ? t.bg : t.ink,
-            ),
+    return Pressable(
+      selected: selected,
+      label: label,
+      onTap: onTap,
+      child: Container(
+        height: 36,
+        margin: const EdgeInsets.only(right: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? t.ink : t.subtle,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w500,
+            color: selected ? t.bg : t.ink,
           ),
         ),
       ),
@@ -166,7 +171,7 @@ class _DayCell extends StatelessWidget {
 
     Color? bg;
     Widget? body;
-    var onDark = false;
+    var summary = longDate(day);
 
     if (habit != null) {
       final log = c.logOf(habit!);
@@ -181,18 +186,22 @@ class _DayCell extends StatelessWidget {
               ? t.subtle
               : tint(context, color, .2 + .75 * r.progress),
       };
-      onDark =
-          (r.progress >= .6 && r.status != DayStatus.empty) ||
-          r.status == DayStatus.over;
       if (log.loggedOn(day)) {
-        body = Text(
-          formatCell(habit!, log.valueOn(day)),
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: onDark ? Colors.white : t.ink,
+        body = FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            formatCell(habit!, log.valueOn(day)),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: readableOn(bg ?? t.bg),
+            ),
           ),
         );
+        summary +=
+            ', ${habit!.name}: ${habit!.type == MeasureType.abstain ? 'recaída' : formatValue(habit!, log.valueOn(day))}';
+      } else if (r.status != DayStatus.none) {
+        summary += ', ${habit!.name}: sin registro';
       }
     } else {
       final active = [
@@ -204,6 +213,9 @@ class _DayCell extends StatelessWidget {
           if (c.logOf(h).resultOn(day).done && c.logOf(h).loggedOn(day)) h,
       ];
       bg = active.isEmpty ? null : t.subtle;
+      if (active.isNotEmpty) {
+        summary += ': ${done.length} de ${active.length} hábitos cumplidos';
+      }
       body = Wrap(
         alignment: WrapAlignment.center,
         spacing: 2,
@@ -222,15 +234,20 @@ class _DayCell extends StatelessWidget {
       );
     }
 
-    final numberColor = habit != null && onDark
-        ? Colors.white
-        : (future ? t.muted.withValues(alpha: .5) : t.ink);
-    return GestureDetector(
+    final numberColor = bg != null && habit != null
+        ? readableOn(bg)
+        : (future ? t.muted.withValues(alpha: .6) : t.ink);
+    return Pressable(
+      minSize: 48,
+      expand: true,
+      pressedScale: .94,
+      label: summary,
       onTap: future
           ? null
           : () =>
                 showDaySheet(context, day, habit != null ? [habit!] : c.habits),
       child: Container(
+        margin: const EdgeInsets.all(2),
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(10),
@@ -242,7 +259,7 @@ class _DayCell extends StatelessWidget {
             Text(
               '${day.day}',
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: numberColor,
               ),

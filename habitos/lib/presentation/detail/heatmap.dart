@@ -19,6 +19,31 @@ class Heatmap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    return Semantics(
+      label:
+          'Mapa de calor de las últimas $weeks semanas: ${_doneInWindow()} días cumplidos',
+      child: ExcludeSemantics(
+        child: Column(
+          children: [
+            _grid(context, t),
+            const SizedBox(height: 12),
+            _Legend(color: color),
+          ],
+        ),
+      ),
+    );
+  }
+
+  int _doneInWindow() {
+    var n = 0;
+    for (var i = 0; i < weeks * 7; i++) {
+      final d = addDays(log.today, -i);
+      if (log.isTracked(d) && log.dayDone(d)) n++;
+    }
+    return n;
+  }
+
+  Widget _grid(BuildContext context, Tokens t) {
     return LayoutBuilder(
       builder: (context, box) {
         const gap = 3.0;
@@ -77,6 +102,41 @@ class Heatmap extends StatelessWidget {
         color: bg,
         borderRadius: BorderRadius.circular(size * .25),
       ),
+    );
+  }
+}
+
+class _Legend extends StatelessWidget {
+  const _Legend({required this.color});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    Widget item(Color c, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(
+            color: c,
+            borderRadius: BorderRadius.circular(3),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(label, style: Theme.of(context).textTheme.bodySmall),
+      ],
+    );
+    return Wrap(
+      spacing: 16,
+      runSpacing: 6,
+      children: [
+        item(tint(context, color, .95), 'Cumplido'),
+        item(tint(context, color, .4), 'Parcial'),
+        item(t.subtle, 'Sin registro'),
+        item(tint(context, overColor, .9), 'Te pasaste'),
+      ],
     );
   }
 }

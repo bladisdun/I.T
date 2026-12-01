@@ -139,7 +139,7 @@ class _Subtitle extends StatelessWidget {
         }
     }
     final s = log.streaks();
-    if (s.current > 1) parts.add('Racha ${s.current} ${s.unit}');
+    if (s.current > 1) parts.add('Racha ${s.current} ${_short(s.unit)}');
     if (parts.isEmpty) parts.add(habit.type.label);
     return Text(
       parts.join('  ·  '),
@@ -148,6 +148,12 @@ class _Subtitle extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
     );
   }
+
+  static String _short(String unit) => switch (unit) {
+    'días' => 'd',
+    'semanas' => 'sem',
+    _ => 'm',
+  };
 
   static String _n(double v) =>
       v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);

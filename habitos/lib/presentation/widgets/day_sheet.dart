@@ -38,7 +38,9 @@ class _DaySheet extends StatelessWidget {
       ),
       child: ListView(
         shrinkWrap: true,
-        padding: const EdgeInsets.only(bottom: 20),
+        padding: EdgeInsets.only(
+          bottom: 20 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
@@ -97,7 +99,6 @@ class _Entries extends StatelessWidget {
                 ),
                 IconButton(
                   tooltip: 'Eliminar registro',
-                  visualDensity: VisualDensity.compact,
                   iconSize: 18,
                   color: context.tokens.muted,
                   icon: const Icon(Icons.close),

@@ -29,7 +29,13 @@ class PageHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: Theme.of(context).textTheme.titleLarge),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
                 if (subtitle != null) ...[
                   const SizedBox(height: 2),
                   Text(subtitle!, style: Theme.of(context).textTheme.bodySmall),
@@ -166,3 +172,8 @@ void showMessage(BuildContext context, String text) {
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(text)));
 }
+
+/// Las cuadrículas de celdas fijas (tabla, calendario, selector de día) limitan
+/// el escalado de texto; el resto de la app escala completo.
+Widget capTextScale(Widget child, {double max = 1.3}) =>
+    MediaQuery.withClampedTextScaling(maxScaleFactor: max, child: child);

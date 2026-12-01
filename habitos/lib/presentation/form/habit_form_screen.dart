@@ -6,6 +6,7 @@ import '../../core/theme.dart';
 import '../../domain/habit.dart';
 import '../../domain/measure_type.dart';
 import '../../domain/value_format.dart';
+import '../widgets/pressable.dart';
 
 void openHabitForm(BuildContext context, {Habit? habit}) {
   Navigator.of(context).push(
@@ -192,7 +193,6 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens;
     final text = Theme.of(context).textTheme;
     final showUnit =
         _type == MeasureType.count || _type == MeasureType.quantity;
@@ -229,6 +229,7 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
         children: [
+          _label(context, 'Nombre', first: true),
           TextField(
             controller: _name,
             autofocus: !_editing,
@@ -244,31 +245,32 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
               style: text.bodySmall,
             )
           else
-            for (final m in MeasureType.values)
-              _TypeOption(
-                type: m,
-                selected: _type == m,
-                onTap: () => setState(() {
-                  _type = m;
-                  _normalize();
-                }),
-              ),
+            _TypeGrid(
+              selected: _type,
+              onSelected: (m) => setState(() {
+                _type = m;
+                _normalize();
+              }),
+            ),
           _label(context, 'Icono'),
           Wrap(
-            spacing: 6,
-            runSpacing: 6,
+            spacing: 2,
+            runSpacing: 2,
             children: [
               for (final e in _emojis)
-                GestureDetector(
+                Pressable(
+                  minSize: 44,
+                  label: 'Icono $e',
+                  selected: _emoji == e,
                   onTap: () => setState(() => _emoji = e),
                   child: Container(
-                    width: 42,
-                    height: 42,
+                    width: 40,
+                    height: 40,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: _emoji == e
                           ? tint(context, habitColor(_color), .18)
-                          : t.subtle,
+                          : context.tokens.subtle,
                       borderRadius: BorderRadius.circular(10),
                       border: _emoji == e
                           ? Border.all(color: habitColor(_color), width: 1.5)
@@ -281,31 +283,29 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
           ),
           _label(context, 'Color'),
           Wrap(
-            spacing: 10,
-            runSpacing: 10,
+            spacing: 4,
+            runSpacing: 4,
             children: [
               for (var i = 0; i < habitColors.length; i++)
-                Semantics(
-                  button: true,
+                Pressable(
+                  minSize: 44,
                   selected: _color == i,
                   label: 'Color ${i + 1}',
-                  child: GestureDetector(
-                    onTap: () => setState(() => _color = i),
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: habitColors[i],
-                        shape: BoxShape.circle,
-                      ),
-                      child: _color == i
-                          ? const Icon(
-                              Icons.check_rounded,
-                              size: 18,
-                              color: Colors.white,
-                            )
-                          : null,
+                  onTap: () => setState(() => _color = i),
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: habitColors[i],
+                      shape: BoxShape.circle,
                     ),
+                    child: _color == i
+                        ? Icon(
+                            Icons.check_rounded,
+                            size: 18,
+                            color: readableOn(habitColors[i]),
+                          )
+                        : null,
                   ),
                 ),
             ],
@@ -407,63 +407,81 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
     );
   }
 
-  Widget _label(BuildContext context, String s) => Padding(
-    padding: const EdgeInsets.only(top: 26, bottom: 10),
-    child: Text(s, style: Theme.of(context).textTheme.titleMedium),
-  );
+  Widget _label(BuildContext context, String s, {bool first = false}) =>
+      Padding(
+        padding: EdgeInsets.only(top: first ? 8 : 28, bottom: 10),
+        child: Text(s, style: Theme.of(context).textTheme.titleMedium),
+      );
 }
 
-class _TypeOption extends StatelessWidget {
-  const _TypeOption({
-    required this.type,
-    required this.selected,
-    required this.onTap,
-  });
-  final MeasureType type;
-  final bool selected;
-  final VoidCallback onTap;
+const _typeIcons = {
+  MeasureType.check: Icons.check_circle_outline,
+  MeasureType.count: Icons.tag,
+  MeasureType.quantity: Icons.straighten,
+  MeasureType.duration: Icons.timer_outlined,
+  MeasureType.abstain: Icons.hourglass_empty,
+  MeasureType.rating: Icons.star_outline_rounded,
+  MeasureType.timeOfDay: Icons.schedule,
+};
+
+class _TypeGrid extends StatelessWidget {
+  const _TypeGrid({required this.selected, required this.onSelected});
+  final MeasureType selected;
+  final ValueChanged<MeasureType> onSelected;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-          decoration: BoxDecoration(
-            color: selected ? t.subtle : null,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: selected ? t.ink : t.hairline,
-              width: selected ? 1.5 : 1,
-            ),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      type.label,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      type.description,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final m in MeasureType.values)
+              Pressable(
+                minSize: 48,
+                selected: m == selected,
+                label: '${m.label}. ${m.description}',
+                haptic: true,
+                onTap: () => onSelected(m),
+                child: Container(
+                  height: 44,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: m == selected ? t.ink : t.subtle,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        _typeIcons[m],
+                        size: 18,
+                        color: m == selected ? t.bg : t.muted,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        m.label,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: m == selected ? t.bg : t.ink,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              if (selected) const Icon(Icons.check_rounded, size: 20),
-            ],
-          ),
+          ],
         ),
-      ),
+        const SizedBox(height: 10),
+        Text(
+          selected.description,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
     );
   }
 }

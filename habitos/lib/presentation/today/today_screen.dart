@@ -8,6 +8,7 @@ import '../detail/habit_detail_screen.dart';
 import '../form/habit_form_screen.dart';
 import '../widgets/common.dart';
 import '../widgets/habit_tile.dart';
+import '../widgets/pressable.dart';
 
 class TodayScreen extends StatefulWidget {
   const TodayScreen({super.key});
@@ -49,10 +50,12 @@ class _TodayScreenState extends State<TodayScreen> {
               _MenuButton(),
             ],
           ),
-          _DayStrip(
-            selected: day,
-            today: c.today,
-            onSelect: (d) => setState(() => _selected = d),
+          capTextScale(
+            _DayStrip(
+              selected: day,
+              today: c.today,
+              onSelect: (d) => setState(() => _selected = d),
+            ),
           ),
           if (habits.isNotEmpty)
             Padding(
@@ -84,29 +87,6 @@ class _TodayScreenState extends State<TodayScreen> {
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
-            const SizedBox(height: 4),
-            InkWell(
-              onTap: () => openHabitForm(context),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 14,
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.add, size: 20, color: context.tokens.muted),
-                    const SizedBox(width: 12),
-                    Text(
-                      'Nuevo hábito',
-                      style: TextStyle(
-                        color: context.tokens.muted,
-                        fontSize: 14.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           ],
         ],
       ),
@@ -133,7 +113,7 @@ class _DayStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     return SizedBox(
-      height: 64,
+      height: 80,
       child: ListView.builder(
         reverse: true, // hoy queda a la derecha y se ve al abrir
         scrollDirection: Axis.horizontal,
@@ -142,45 +122,50 @@ class _DayStrip extends StatelessWidget {
         itemBuilder: (_, i) {
           final d = addDays(today, -i);
           final sel = sameDay(d, selected);
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
+          final isToday = sameDay(d, today);
+          return Pressable(
+            minSize: 48,
+            selected: sel,
+            haptic: true,
+            label: '${longDate(d)}${isToday ? ', hoy' : ''}',
             onTap: () => onSelect(d),
-            child: Container(
-              width: 44,
-              margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
+            child: AnimatedContainer(
+              duration: motion(context, 150),
+              curve: easeOut,
+              width: 46,
+              height: 66,
+              margin: const EdgeInsets.symmetric(horizontal: 2),
               decoration: BoxDecoration(
                 color: sel ? t.ink : Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
                     weekdayInitials[d.weekday - 1],
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      color: sel ? t.bg : t.muted,
-                    ),
+                    style: TextStyle(fontSize: 12, color: sel ? t.bg : t.muted),
                   ),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: 2),
                   Text(
                     '${d.day}',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: 17,
                       fontWeight: FontWeight.w600,
                       color: sel ? t.bg : t.ink,
                     ),
                   ),
-                  if (sameDay(d, today) && !sel)
-                    Container(
-                      margin: const EdgeInsets.only(top: 2),
-                      width: 4,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: t.ink,
-                        shape: BoxShape.circle,
-                      ),
+                  const SizedBox(height: 3),
+                  Container(
+                    width: 4,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: isToday
+                          ? (sel ? t.bg : t.ink)
+                          : Colors.transparent,
+                      shape: BoxShape.circle,
                     ),
+                  ),
                 ],
               ),
             ),
@@ -202,7 +187,7 @@ class _EmptyState extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('🌱', style: TextStyle(fontSize: 40)),
+          Icon(Icons.spa_outlined, size: 40, color: context.tokens.muted),
           const SizedBox(height: 12),
           Text(
             'Aún no tienes hábitos',

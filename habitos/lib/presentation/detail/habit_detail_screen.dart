@@ -223,7 +223,6 @@ class HabitDetailScreen extends StatelessWidget {
                 ),
                 IconButton(
                   tooltip: 'Eliminar registro',
-                  visualDensity: VisualDensity.compact,
                   iconSize: 18,
                   color: t.muted,
                   icon: const Icon(Icons.close),
@@ -271,7 +270,7 @@ class _Hero extends StatelessWidget {
               fontSize: 34,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.8,
-              color: color,
+              color: habitInk(context, color),
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
