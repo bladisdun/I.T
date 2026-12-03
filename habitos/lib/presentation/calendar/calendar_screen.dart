@@ -207,7 +207,17 @@ class _DayCell extends StatelessWidget {
       final log = c.logOf(habit!);
       final r = log.resultOn(day);
       style = CellStyle.of(context, r);
-      if (log.loggedOn(day)) {
+      if (r.status == DayStatus.missed) {
+        body = Text(
+          '×',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: style.ink,
+          ),
+        );
+        summary += ', ${habit!.name}: no lo hice';
+      } else if (log.loggedOn(day)) {
         body = FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(

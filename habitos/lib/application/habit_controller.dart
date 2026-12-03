@@ -84,6 +84,10 @@ class HabitController extends ChangeNotifier {
     double value, {
     String note = '',
   }) async {
+    // Registrar algo ese día anula una marca previa de "no lo hice".
+    await _removeWhere(
+      (e) => e.habitId == h.id && e.missed && sameDay(e.at, day),
+    );
     final saved = await _repo.saveEntry(
       Entry(habitId: h.id!, at: _stamp(day), value: value, note: note),
     );
@@ -117,6 +121,37 @@ class HabitController extends ChangeNotifier {
       await _add(h, key, 1);
     }
     _reindex();
+  }
+
+  /// Marca el día como "no lo hice". Quita lo que hubiera registrado ese día.
+  Future<void> markMissed(Habit h, DateTime day) async {
+    if (!logOf(h).canMarkMissed) return;
+    await _removeWhere((e) => e.habitId == h.id && sameDay(e.at, day));
+    final saved = await _repo.saveEntry(
+      Entry(habitId: h.id!, at: _stamp(day), value: 0, missed: true),
+    );
+    _entries = [..._entries, saved];
+    _reindex();
+  }
+
+  /// Quita la marca de "no lo hice" de ese día.
+  Future<void> clearMissed(Habit h, DateTime day) async {
+    await _removeWhere(
+      (e) => e.habitId == h.id && e.missed && sameDay(e.at, day),
+    );
+    _reindex();
+  }
+
+  /// Sí/No con tres estados: pendiente → hecho → no lo hice → pendiente.
+  Future<void> cycleCheck(Habit h, DateTime day) async {
+    final log = logOf(h);
+    if (log.missedOn(day)) {
+      await clearMissed(h, day);
+    } else if (log.loggedOn(day)) {
+      await markMissed(h, day);
+    } else {
+      await toggleCheck(h, day);
+    }
   }
 
   /// Valoración y hora: un único valor por día (reemplaza el anterior).

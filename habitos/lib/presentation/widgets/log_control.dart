@@ -20,6 +20,36 @@ class LogControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // El Sí/No resuelve "no lo hice" dentro de su propio círculo de tres estados.
+    if (habit.type == MeasureType.check) return _primary(context);
+
+    final c = HabitScope.of(context);
+    final log = c.logOf(habit);
+    if (log.canMarkMissed && log.missedOn(day)) {
+      return _Pill(
+        icon: LucideIcons.circleX,
+        label: 'No lo hice',
+        semantics: 'Quitar la marca de no hecho de ${habit.name}',
+        onTap: () => c.clearMissed(habit, day),
+      );
+    }
+    final timerRunning = habit.timerStart != null && sameDay(day, c.today);
+    if (!log.canMarkMissed || log.loggedOn(day) || timerRunning) {
+      return _primary(context);
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _MissButton(
+          label: 'Marcar que no hice ${habit.name}',
+          onTap: () => c.markMissed(habit, day),
+        ),
+        _primary(context),
+      ],
+    );
+  }
+
+  Widget _primary(BuildContext context) {
     final c = HabitScope.of(context);
     final log = c.logOf(habit);
     final isToday = sameDay(day, c.today);
@@ -28,9 +58,13 @@ class LogControl extends StatelessWidget {
     switch (habit.type) {
       case MeasureType.check:
         return _CheckCircle(
-          done: log.loggedOn(day),
-          label: habit.name,
-          onTap: () => c.toggleCheck(habit, day),
+          state: log.missedOn(day)
+              ? _CheckState.missed
+              : log.loggedOn(day)
+              ? _CheckState.done
+              : _CheckState.pending,
+          name: habit.name,
+          onTap: () => c.cycleCheck(habit, day),
         );
 
       case MeasureType.count:
@@ -190,21 +224,30 @@ class LogControl extends StatelessWidget {
   }
 }
 
+enum _CheckState { pending, done, missed }
+
 class _CheckCircle extends StatelessWidget {
   const _CheckCircle({
-    required this.done,
-    required this.label,
+    required this.state,
+    required this.name,
     required this.onTap,
   });
-  final bool done;
-  final String label;
+  final _CheckState state;
+  final String name;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final label = switch (state) {
+      _CheckState.pending => 'pendiente',
+      _CheckState.done => 'hecho',
+      _CheckState.missed => 'no lo hice',
+    };
+    final done = state == _CheckState.done;
+    final missed = state == _CheckState.missed;
     return Pressable(
-      label: label,
+      label: '$name, $label. Tocar para cambiar',
       checked: done,
       haptic: true,
       pressedScale: .9,
@@ -216,12 +259,46 @@ class _CheckCircle extends StatelessWidget {
         height: 32,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: done ? t.accent : Colors.transparent,
-          border: Border.all(color: done ? t.accent : t.lineStrong, width: 1.5),
+          color: done
+              ? t.accent
+              : missed
+              ? t.lineStrong
+              : Colors.transparent,
+          border: Border.all(
+            color: done
+                ? t.accent
+                : missed
+                ? t.lineStrong
+                : t.lineStrong,
+            width: 1.5,
+          ),
         ),
         child: done
             ? Icon(LucideIcons.check, size: 18, color: readableOn(t.accent))
+            : missed
+            ? Icon(LucideIcons.x, size: 18, color: t.ink)
             : null,
+      ),
+    );
+  }
+}
+
+/// Acción discreta (sin borde) para marcar "no lo hice".
+class _MissButton extends StatelessWidget {
+  const _MissButton({required this.label, required this.onTap});
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Pressable(
+      label: label,
+      haptic: true,
+      minSize: 44,
+      onTap: onTap,
+      child: Tooltip(
+        message: 'No lo hice',
+        child: Icon(LucideIcons.circleX, size: 20, color: context.tokens.muted),
       ),
     );
   }

@@ -31,6 +31,7 @@ class HabitTile extends StatelessWidget {
     final t = context.tokens;
     final log = c.logOf(habit);
     final result = log.resultOn(day);
+    final missed = result.status == DayStatus.missed;
     final showBar =
         habit.goal != null &&
         habit.type != MeasureType.abstain &&
@@ -66,7 +67,7 @@ class HabitTile extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       _Subtitle(habit: habit, log: log, day: day),
-                      if (showBar) ...[
+                      if (showBar && !missed) ...[
                         const SizedBox(height: Space.sm),
                         ClipRRect(
                           borderRadius: BorderRadius.circular(1),
@@ -113,6 +114,9 @@ class _Subtitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.bodySmall;
+    if (log.canMarkMissed && log.missedOn(day)) {
+      return Text('No lo hice', style: style);
+    }
     if (habit.type == MeasureType.abstain) {
       return Ticking(
         builder: (_, now) => Text(

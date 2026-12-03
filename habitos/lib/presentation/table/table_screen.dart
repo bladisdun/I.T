@@ -279,7 +279,10 @@ class _DataCell extends StatelessWidget {
     }
     final style = CellStyle.of(context, r);
     final logged = log.loggedOn(day);
-    final value = !logged
+    final missed = r.status == DayStatus.missed;
+    final value = missed
+        ? 'no lo hice'
+        : !logged
         ? 'sin registro'
         : habit.type == MeasureType.abstain
         ? 'recaída'
@@ -304,7 +307,16 @@ class _DataCell extends StatelessWidget {
             height: _box,
             alignment: Alignment.center,
             decoration: style.decoration(Radii.control),
-            child: logged
+            child: missed
+                ? Text(
+                    '×',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: style.ink,
+                    ),
+                  )
+                : logged
                 ? FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Padding(

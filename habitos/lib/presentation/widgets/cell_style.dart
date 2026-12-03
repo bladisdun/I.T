@@ -24,6 +24,9 @@ class CellStyle {
         return CellStyle(ink: t.muted);
       case DayStatus.empty:
         return CellStyle(fill: t.subtle, ink: t.muted);
+      case DayStatus.missed:
+        // Gris más marcado que "sin registro"; en tabla y calendario lleva además una ×.
+        return CellStyle(fill: t.lineStrong, ink: t.ink);
       case DayStatus.over:
         return CellStyle(border: t.over, ink: t.over);
       case DayStatus.partial:

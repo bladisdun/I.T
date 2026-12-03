@@ -43,6 +43,7 @@ extension EntryMap on Entry {
     'at': at.millisecondsSinceEpoch,
     'value': value,
     'note': note,
+    'missed': missed ? 1 : 0,
   };
 
   static Entry fromMap(Map<String, Object?> m) => Entry(
@@ -51,5 +52,7 @@ extension EntryMap on Entry {
     at: DateTime.fromMillisecondsSinceEpoch(m['at'] as int),
     value: (m['value'] as num).toDouble(),
     note: m['note'] as String,
+    // Las copias y bases anteriores no tienen la columna: cuenta como falso.
+    missed: ((m['missed'] as num?) ?? 0) == 1,
   );
 }

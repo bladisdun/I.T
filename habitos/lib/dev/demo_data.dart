@@ -93,8 +93,16 @@ Future<void> seedDemoData(HabitController c) async {
     final d = addDays(today, -i);
     if (i % 7 != 3) await c.add(read, d, 15 + (i * 7) % 40.0);
     await c.add(water, d, (3 + (i * 5) % 7).toDouble());
-    if (i % 3 == 0) await c.add(run, d, 2 + (i % 4).toDouble());
-    if (i % 4 != 1) await c.toggleCheck(med, d);
+    if (i == 0) {
+      await c.markMissed(run, d);
+    } else if (i % 3 == 0) {
+      await c.add(run, d, 2 + (i % 4).toDouble());
+    }
+    if (i % 4 != 1) {
+      await c.toggleCheck(med, d);
+    } else if (i % 8 == 1) {
+      await c.markMissed(med, d);
+    }
     if (i % 5 != 2) await c.setSingle(wake, d, 360 + (i * 11) % 70.0);
     if (i % 6 != 0) await c.setSingle(mood, d, 2 + (i * 3) % 4.0);
     await c.add(social, d, 20 + (i * 13) % 50.0);

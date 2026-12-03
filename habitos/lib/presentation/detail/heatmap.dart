@@ -98,6 +98,7 @@ class _Legend extends StatelessWidget {
         item(box(t.accent), 'Cumplido'),
         item(box(accentTint(context, .35)), 'Parcial'),
         item(box(t.subtle), 'Sin registro'),
+        item(box(t.lineStrong), 'No lo hice'),
         item(
           BoxDecoration(
             borderRadius: BorderRadius.circular(3),

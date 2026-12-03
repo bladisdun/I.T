@@ -73,6 +73,7 @@ class Entry {
     required this.at,
     required this.value,
     this.note = '',
+    this.missed = false,
   });
 
   final int? id;
@@ -81,11 +82,15 @@ class Entry {
   final double value;
   final String note;
 
+  /// Marca explícita de "no lo hice" ese día (no lleva valor).
+  final bool missed;
+
   Entry copyWith({int? id}) => Entry(
     id: id ?? this.id,
     habitId: habitId,
     at: at,
     value: value,
     note: note,
+    missed: missed,
   );
 }

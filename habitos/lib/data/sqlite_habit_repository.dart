@@ -9,12 +9,26 @@ class SqliteHabitRepository implements HabitRepository {
   SqliteHabitRepository._(this._db);
   final Database _db;
 
-  static Future<SqliteHabitRepository> open() async {
-    final db = await openDatabase(
-      p.join(await getDatabasesPath(), 'habitos.db'),
-      version: 1,
-      onCreate: (db, _) async {
-        await db.execute('''
+  /// [factory] y [path] existen para poder probar con una base de pruebas.
+  static Future<SqliteHabitRepository> open({
+    DatabaseFactory? factory,
+    String? path,
+  }) async {
+    final f = factory ?? databaseFactory;
+    final db = await f.openDatabase(
+      path ?? p.join(await f.getDatabasesPath(), 'habitos.db'),
+      options: OpenDatabaseOptions(
+        version: 2,
+        onUpgrade: (db, oldVersion, _) async {
+          // v2: marca explícita de "no lo hice" en los registros.
+          if (oldVersion < 2) {
+            await db.execute(
+              'ALTER TABLE entries ADD COLUMN missed INTEGER NOT NULL DEFAULT 0',
+            );
+          }
+        },
+        onCreate: (db, _) async {
+          await db.execute('''
           CREATE TABLE habits(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL, emoji TEXT NOT NULL, color_index INTEGER NOT NULL,
@@ -22,15 +36,17 @@ class SqliteHabitRepository implements HabitRepository {
             goal_mode TEXT NOT NULL, goal_period TEXT NOT NULL,
             start_date INTEGER NOT NULL, timer_start INTEGER,
             sort_order INTEGER NOT NULL)''');
-        await db.execute('''
+          await db.execute('''
           CREATE TABLE entries(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             habit_id INTEGER NOT NULL, at INTEGER NOT NULL,
-            value REAL NOT NULL, note TEXT NOT NULL)''');
-        await db.execute(
-          'CREATE INDEX entries_habit_at ON entries(habit_id, at)',
-        );
-      },
+            value REAL NOT NULL, note TEXT NOT NULL,
+            missed INTEGER NOT NULL DEFAULT 0)''');
+          await db.execute(
+            'CREATE INDEX entries_habit_at ON entries(habit_id, at)',
+          );
+        },
+      ),
     );
     return SqliteHabitRepository._(db);
   }

@@ -49,8 +49,8 @@ class HabitDetailScreen extends StatelessWidget {
             ('Últimos 30 d', '${(log.completionRate() * 100).round()} %'),
           ]
         : [
-            ('Racha actual', '${streaks.current} ${streaks.unit}'),
-            ('Mejor racha', '${streaks.best} ${streaks.unit}'),
+            ('Racha actual', _count(streaks.current, streaks.unit)),
+            ('Mejor racha', _count(streaks.best, streaks.unit)),
             ('Últimos 30 d', '${(log.completionRate() * 100).round()} %'),
           ];
     final bottomStats = [
@@ -61,6 +61,7 @@ class HabitDetailScreen extends StatelessWidget {
           avgLabel,
           summary.loggedDays == 0 ? '—' : formatValue(habit, summary.average),
         ),
+      if (log.canMarkMissed) ('Sin hacer', '${log.missedCount}'),
     ];
 
     return Scaffold(
@@ -150,7 +151,17 @@ class HabitDetailScreen extends StatelessWidget {
                   ),
                 ),
               ),
-            _StatGrid(rows: [topStats, if (!isAbstain) bottomStats]),
+            _StatGrid(
+              rows: [
+                topStats,
+                if (!isAbstain)
+                  for (var i = 0; i < bottomStats.length; i += 3)
+                    bottomStats.sublist(
+                      i,
+                      (i + 3).clamp(0, bottomStats.length),
+                    ),
+              ],
+            ),
             const SizedBox(height: Space.xxl),
             _Section(
               title: 'Registrar hoy',
@@ -193,9 +204,18 @@ class HabitDetailScreen extends StatelessWidget {
   }
 }
 
+/// "1 día", "3 días" (singular cuando es 1).
+String _count(int n, String unit) {
+  const singular = {'días': 'día', 'semanas': 'semana', 'meses': 'mes'};
+  return '$n ${n == 1 ? singular[unit] ?? unit : unit}';
+}
+
 String formatTodayLine(HabitLog log, DateTime today) {
   final h = log.habit;
   if (h.type == MeasureType.abstain) return 'Reinicia el contador si recaes.';
+  if (log.canMarkMissed && log.missedOn(today)) {
+    return 'Marcado como no hecho hoy.';
+  }
   if (!log.loggedOn(today)) return 'Aún sin registro hoy.';
   return 'Hoy: ${formatValue(h, log.valueOn(today))}';
 }

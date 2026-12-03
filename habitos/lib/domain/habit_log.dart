@@ -2,7 +2,7 @@ import '../core/dates.dart';
 import 'habit.dart';
 import 'measure_type.dart';
 
-enum DayStatus { none, empty, partial, done, over }
+enum DayStatus { none, empty, missed, partial, done, over }
 
 /// Resultado de un día. [progress] va de 0 a 1 y se usa para la intensidad
 /// del color; [status] dice si cumplió la meta.
@@ -40,23 +40,42 @@ class Summary {
 /// Todos los cálculos de un hábito a partir de sus registros.
 /// Es una clase pura (sin Flutter ni base de datos) para poder probarla.
 class HabitLog {
-  HabitLog(this.habit, Iterable<Entry> entries, {required DateTime today})
+  HabitLog(this.habit, Iterable<Entry> all, {required DateTime today})
     : today = dateOnly(today),
-      entries = (entries.toList()..sort((a, b) => b.at.compareTo(a.at))) {
-    for (final e in this.entries) {
+      entries = (all.where((e) => !e.missed).toList()
+        ..sort((a, b) => b.at.compareTo(a.at))) {
+    for (final e in entries) {
       _byDay.putIfAbsent(dateOnly(e.at), () => []).add(e);
+    }
+    for (final e in all) {
+      if (e.missed) _missedDays.add(dateOnly(e.at));
     }
   }
 
   final Habit habit;
   final DateTime today;
 
-  /// Del más reciente al más antiguo.
+  /// Registros con valor, del más reciente al más antiguo (sin marcas de "no lo hice").
   final List<Entry> entries;
+  final Set<DateTime> _missedDays = {};
   final Map<DateTime, List<Entry>> _byDay = {};
 
   List<Entry> entriesOn(DateTime day) => _byDay[dateOnly(day)] ?? const [];
   bool loggedOn(DateTime day) => entriesOn(day).isNotEmpty;
+
+  /// ¿Marcó ese día como "no lo hice"?
+  bool missedOn(DateTime day) => _missedDays.contains(dateOnly(day));
+
+  /// Días marcados como "no lo hice" desde que empezó el hábito.
+  int get missedCount => _missedDays.where(isTracked).length;
+
+  /// Los hábitos de tiempo sin hacerlo ya tienen "recaída", y un límite
+  /// ("como máximo") no se puede "no hacer": ahí no se ofrece la marca.
+  bool get canMarkMissed {
+    if (habit.type == MeasureType.abstain) return false;
+    final limit = habit.goal != null && habit.goalMode == GoalMode.atMost;
+    return !(limit && habit.type.accumulates);
+  }
 
   DateTime get _start => dateOnly(habit.startDate);
 
@@ -85,6 +104,7 @@ class HabitLog {
   DayResult resultOn(DateTime day) {
     final d = dateOnly(day);
     if (!isTracked(d)) return const DayResult(DayStatus.none);
+    if (missedOn(d) && canMarkMissed) return const DayResult(DayStatus.missed);
     final v = valueOn(d);
     final logged = loggedOn(d);
     final t = habit.type;
@@ -206,7 +226,8 @@ class HabitLog {
     }
     // El periodo en curso no rompe la racha mientras siga abierto.
     var i = results.length - 1;
-    if (i >= 0 && !results[i]) i--;
+    final brokenToday = _period == GoalPeriod.day && missedOn(today);
+    if (i >= 0 && !results[i] && !brokenToday) i--;
     var current = 0;
     for (; i >= 0 && results[i]; i--) {
       current++;
