@@ -94,15 +94,15 @@ class HabitDetailScreen extends StatelessWidget {
       body: ContentWidth(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
-            Space.page,
+            Space.lg,
             Space.sm,
-            Space.page,
+            Space.lg,
             Space.xxl,
           ),
           children: [
             Row(
               children: [
-                HabitIcon(habit.icon, size: 56),
+                HabitIcon(habit.icon, size: 56, onCanvas: true),
                 const SizedBox(width: Space.lg),
                 Expanded(
                   child: Column(
@@ -162,25 +162,25 @@ class HabitDetailScreen extends StatelessWidget {
                     ),
               ],
             ),
-            const SizedBox(height: Space.xxl),
+            const SizedBox(height: Space.md),
             _Section(
               title: 'Registrar hoy',
               trailing: LogControl(habit: habit, day: c.today),
               child: Text(formatTodayLine(log, c.today), style: text.bodySmall),
             ),
-            const SizedBox(height: Space.xxl),
+            const SizedBox(height: Space.md),
             _Section(
-              title: 'Últimas 18 semanas',
+              title: 'Últimas 16 semanas',
               child: Heatmap(log: log),
             ),
             if (!isAbstain) ...[
-              const SizedBox(height: Space.xxl),
+              const SizedBox(height: Space.md),
               _Section(
                 title: 'Últimos 30 días',
                 child: DayBars(log: log),
               ),
             ],
-            const SizedBox(height: Space.xxl),
+            const SizedBox(height: Space.md),
             _Section(
               title: isAbstain ? 'Recaídas' : 'Historial',
               child: log.entries.isEmpty
@@ -229,20 +229,43 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(child: Text(title, style: text.titleMedium)),
-            ?trailing,
-          ],
-        ),
-        const SizedBox(height: Space.md),
-        child,
-      ],
+    return _Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(title, style: text.titleMedium)),
+              ?trailing,
+            ],
+          ),
+          const SizedBox(height: Space.md),
+          child,
+        ],
+      ),
     );
   }
+}
+
+/// Tarjeta blanca sobre el lienzo gris.
+class _Card extends StatelessWidget {
+  const _Card({
+    required this.child,
+    this.padding = const EdgeInsets.all(Space.xl - 4),
+  });
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: padding,
+    decoration: BoxDecoration(
+      color: context.tokens.card,
+      borderRadius: Radii.cardAll,
+    ),
+    child: child,
+  );
 }
 
 /// Cifras clave en rejilla separada por líneas finas (sin tarjeta de relleno).
@@ -253,10 +276,8 @@ class _StatGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.symmetric(horizontal: BorderSide(color: t.line)),
-      ),
+    return _Card(
+      padding: const EdgeInsets.symmetric(horizontal: Space.xl - 4),
       child: Column(
         children: [
           for (var r = 0; r < rows.length; r++) ...[
@@ -266,7 +287,9 @@ class _StatGrid extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var i = 0; i < 3; i++) ...[
-                    if (i > 0) VerticalDivider(color: t.line, width: 1),
+                    if (i > 0 && i < rows[r].length)
+                      VerticalDivider(color: t.line, width: 1),
+                    if (i > 0 && i >= rows[r].length) const SizedBox(width: 1),
                     Expanded(
                       child: i < rows[r].length
                           ? _Stat(rows[r][i].$1, rows[r][i].$2, first: i == 0)
@@ -307,15 +330,18 @@ class _Stat extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: Space.xs),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              letterSpacing: -0.4,
-              fontFeatures: tabular,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.4,
+                fontFeatures: tabular,
+              ),
             ),
           ),
         ],

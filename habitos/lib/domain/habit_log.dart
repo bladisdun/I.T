@@ -269,6 +269,18 @@ class HabitLog {
     return tracked == 0 ? 0 : done / tracked;
   }
 
+  /// Días cumplidos y días con seguimiento en los últimos [days] días (hoy incluido).
+  ({int done, int tracked}) windowStats(int days) {
+    var tracked = 0, done = 0;
+    for (var i = 0; i < days; i++) {
+      final d = addDays(today, -i);
+      if (!isTracked(d)) continue;
+      tracked++;
+      if (dayDone(d)) done++;
+    }
+    return (done: done, tracked: tracked);
+  }
+
   Summary summary() {
     final byDay = {for (final e in _byDay.keys) e: valueOn(e)};
     final values = byDay.values.toList();

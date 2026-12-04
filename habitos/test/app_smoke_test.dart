@@ -9,7 +9,9 @@ void main() {
   testWidgets('estado vacío y navegación entre vistas', (tester) async {
     final c = HabitController(MemoryHabitRepository());
     await c.load();
+    final semantics = tester.ensureSemantics();
     await tester.pumpWidget(HabitosApp(controller: c));
+    await tester.pumpAndSettle();
 
     expect(find.text('Aún no tienes hábitos'), findsOneWidget);
     await tester.tap(find.text('Tabla'));
@@ -18,6 +20,7 @@ void main() {
     await tester.tap(find.text('Calendario'));
     await tester.pumpAndSettle();
     expect(find.text('Calendario'), findsWidgets);
+    semantics.dispose();
   });
 
   testWidgets('Sí/No: un toque marca hecho, otro "no lo hice", otro limpia', (
@@ -31,14 +34,23 @@ void main() {
     await tester.pumpWidget(HabitosApp(controller: c));
     final toggle = find.bySemanticsLabel(RegExp('^Meditar, '));
 
-    expect(find.textContaining('0 de 1 cumplidos'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('0 de 1 hábitos cumplidos hoy'),
+      findsOneWidget,
+    );
     await tester.tap(toggle);
     await tester.pumpAndSettle();
-    expect(find.textContaining('1 de 1 cumplidos'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('1 de 1 hábitos cumplidos hoy'),
+      findsOneWidget,
+    );
 
     await tester.tap(toggle);
     await tester.pumpAndSettle();
-    expect(find.textContaining('0 de 1 cumplidos'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('0 de 1 hábitos cumplidos hoy'),
+      findsOneWidget,
+    );
     expect(find.text('No lo hice'), findsOneWidget); // subtítulo de la fila
 
     await tester.tap(toggle);

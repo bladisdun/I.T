@@ -107,11 +107,12 @@ reordenar por arrastre, exportar a archivo, ícono propio de la app.
 
 ## Sistema de diseño
 
-Casi monocromo: tinta sobre papel, estructura con líneas finas (sin tarjetas ni sombras), **un solo
-acento verde** para los datos (hecho, progreso) y rojo solo para "te pasaste" (siempre con contorno,
-no solo color). Tokens en `lib/core/theme.dart`: colores (`Tokens`), radios 6/12/16 (`Radii`),
-espaciado en múltiplos de 4 (`Space`) y roles tipográficos con Inter (400/500/600) e Inter Display
-para títulos. Las tres vistas de cuadrícula comparten `cell_style.dart`.
+Monocromo, con **un punto por día** como lenguaje de todos los datos: punto lleno = hecho, gris =
+parcial o sin registro, anillo = "no lo hice", anillo rojo = "te pasaste", anillo ámbar = hoy.
+Tarjetas blancas sobre lienzo gris, barra de navegación flotante con la pestaña activa en píldora y
+botón + aparte, números grandes (Inter Display) y cifras tabulares.
+Tokens en `lib/core/theme.dart` (`Tokens`, `Radii`, `Space`); el aspecto de cada estado de día vive en
+`presentation/widgets/cell_style.dart` y lo comparten las tarjetas de Hoy, la tabla, el calendario y el detalle.
 
 ## Iconos y referencias de diseño
 

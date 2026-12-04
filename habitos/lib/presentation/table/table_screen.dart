@@ -12,6 +12,7 @@ import '../detail/habit_detail_screen.dart';
 import '../widgets/cell_style.dart';
 import '../widgets/common.dart';
 import '../widgets/day_sheet.dart';
+import '../widgets/floating_nav.dart';
 import '../widgets/pressable.dart';
 
 const _slot = 48.0; // ancho de una columna de día
@@ -90,12 +91,13 @@ class _TableScreenState extends State<TableScreen> {
           else
             Expanded(
               child: SingleChildScrollView(
+                padding: const EdgeInsets.only(bottom: floatingNavInset),
                 child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: Space.lg),
+                  clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
-                    border: Border(
-                      top: BorderSide(color: t.line),
-                      bottom: BorderSide(color: t.line),
-                    ),
+                    color: t.card,
+                    borderRadius: Radii.cardAll,
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -306,7 +308,7 @@ class _DataCell extends StatelessWidget {
             width: _box,
             height: _box,
             alignment: Alignment.center,
-            decoration: style.decoration(Radii.control),
+            decoration: style.decoration(),
             child: missed
                 ? Text(
                     '×',

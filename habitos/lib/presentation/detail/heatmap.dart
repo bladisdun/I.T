@@ -4,10 +4,11 @@ import '../../core/dates.dart';
 import '../../core/theme.dart';
 import '../../domain/habit_log.dart';
 import '../widgets/cell_style.dart';
+import '../widgets/common.dart';
 
-/// Mapa de calor: una columna por semana, una fila por día.
+/// Matriz de puntos: una columna por semana, una fila por día de la semana.
 class Heatmap extends StatelessWidget {
-  const Heatmap({super.key, required this.log, this.weeks = 18});
+  const Heatmap({super.key, required this.log, this.weeks = 16});
   final HabitLog log;
   final int weeks;
 
@@ -15,14 +16,14 @@ class Heatmap extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       label:
-          'Mapa de calor de las últimas $weeks semanas: ${_doneInWindow()} días cumplidos',
+          'Puntos de las últimas $weeks semanas: ${_doneInWindow()} días cumplidos',
       child: ExcludeSemantics(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(child: _grid(context)),
+            _grid(context),
             const SizedBox(height: Space.lg),
-            const _Legend(),
+            const DotLegend(),
           ],
         ),
       ),
@@ -41,32 +42,26 @@ class Heatmap extends StatelessWidget {
   Widget _grid(BuildContext context) {
     return LayoutBuilder(
       builder: (context, box) {
-        const gap = 3.0;
-        final size = ((box.maxWidth - gap * (weeks - 1)) / weeks).clamp(
-          8.0,
-          22.0,
-        );
+        final size = (box.maxWidth / weeks - 8).clamp(6.0, 14.0);
         final firstMonday = addDays(startOfWeek(log.today), -7 * (weeks - 1));
         return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             for (var w = 0; w < weeks; w++)
-              Padding(
-                padding: EdgeInsets.only(right: w == weeks - 1 ? 0 : gap),
-                child: Column(
-                  children: [
-                    for (var d = 0; d < 7; d++)
-                      Container(
-                        width: size,
-                        height: size,
-                        margin: const EdgeInsets.only(bottom: gap),
-                        decoration: CellStyle.of(
-                          context,
-                          log.resultOn(addDays(firstMonday, w * 7 + d)),
-                        ).decoration(size * .25),
-                      ),
-                  ],
-                ),
+              Column(
+                children: [
+                  for (var d = 0; d < 7; d++)
+                    Builder(
+                      builder: (_) {
+                        final day = addDays(firstMonday, w * 7 + d);
+                        return DayDot(
+                          result: log.resultOn(day),
+                          size: size,
+                          isToday: sameDay(day, log.today),
+                        );
+                      },
+                    ),
+                ],
               ),
           ],
         );
@@ -75,38 +70,34 @@ class Heatmap extends StatelessWidget {
   }
 }
 
-class _Legend extends StatelessWidget {
-  const _Legend();
+/// Leyenda de los puntos, dibujada con los propios puntos.
+class DotLegend extends StatelessWidget {
+  const DotLegend({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens;
-    Widget item(BoxDecoration d, String label) => Row(
+    final label = Theme.of(context).textTheme.bodySmall;
+    Widget item(DayResult r, String text, {bool today = false}) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(width: 12, height: 12, decoration: d),
-        const SizedBox(width: 6),
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
+        DayDot(result: r, size: 10, isToday: today),
+        const SizedBox(width: 4),
+        Text(text, style: label),
       ],
     );
-    BoxDecoration box(Color c) =>
-        BoxDecoration(color: c, borderRadius: BorderRadius.circular(3));
-    return Wrap(
-      spacing: Space.lg,
-      runSpacing: Space.sm,
-      children: [
-        item(box(t.accent), 'Cumplido'),
-        item(box(accentTint(context, .35)), 'Parcial'),
-        item(box(t.subtle), 'Sin registro'),
-        item(box(t.lineStrong), 'No lo hice'),
-        item(
-          BoxDecoration(
-            borderRadius: BorderRadius.circular(3),
-            border: Border.all(color: t.over, width: 1.5),
-          ),
-          'Te pasaste',
-        ),
-      ],
+    return capTextScale(
+      Wrap(
+        spacing: Space.lg,
+        runSpacing: Space.sm,
+        children: [
+          item(const DayResult(DayStatus.done, 1), 'Cumplido'),
+          item(const DayResult(DayStatus.partial, .5), 'Parcial'),
+          item(const DayResult(DayStatus.empty), 'Sin registro'),
+          item(const DayResult(DayStatus.missed), 'No lo hice'),
+          item(const DayResult(DayStatus.over, 1), 'Te pasaste'),
+          item(const DayResult(DayStatus.empty), 'Hoy', today: true),
+        ],
+      ),
     );
   }
 }

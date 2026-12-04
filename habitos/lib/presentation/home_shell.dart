@@ -2,18 +2,16 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'calendar/calendar_screen.dart';
+import 'form/habit_form_screen.dart';
 import 'table/table_screen.dart';
 import 'today/today_screen.dart';
 import 'widgets/common.dart';
+import 'widgets/floating_nav.dart';
+import 'widgets/pressable.dart';
+import '../core/theme.dart';
 
 /// Ancho a partir del cual se usa riel lateral (clase de ventana "medium" de Material 3).
 const _railBreakpoint = 600.0;
-
-const _destinations = [
-  (icon: LucideIcons.circleCheck, label: 'Hoy'),
-  (icon: LucideIcons.layoutGrid, label: 'Tabla'),
-  (icon: LucideIcons.calendarDays, label: 'Calendario'),
-];
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -30,12 +28,13 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    final divider = Theme.of(context).dividerTheme.color!;
+    final t = context.tokens;
     final body = IndexedStack(
       key: _bodyKey,
       index: _index,
       children: const [TodayScreen(), TableScreen(), CalendarScreen()],
     );
+    void add() => openHabitForm(context);
 
     return LayoutBuilder(
       builder: (context, box) {
@@ -48,9 +47,24 @@ class _HomeShellState extends State<HomeShell> {
                     selectedIndex: _index,
                     onDestinationSelected: (i) => setState(() => _index = i),
                     labelType: NavigationRailLabelType.all,
-                    leading: const SizedBox(height: 12),
+                    leading: Padding(
+                      padding: const EdgeInsets.only(bottom: Space.md),
+                      child: Pressable(
+                        label: 'Nuevo hábito',
+                        onTap: add,
+                        child: Container(
+                          width: 52,
+                          height: 52,
+                          decoration: BoxDecoration(
+                            color: t.ink,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(LucideIcons.plus, color: t.onInk),
+                        ),
+                      ),
+                    ),
                     destinations: [
-                      for (final d in _destinations)
+                      for (final d in mainDestinations)
                         NavigationRailDestination(
                           icon: Icon(d.icon),
                           label: Text(d.label),
@@ -58,26 +72,29 @@ class _HomeShellState extends State<HomeShell> {
                     ],
                   ),
                 ),
-                VerticalDivider(width: 1, color: divider),
                 Expanded(child: ContentWidth(child: body)),
               ],
             ),
           );
         }
         return Scaffold(
-          body: body,
-          bottomNavigationBar: Container(
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: divider)),
-            ),
-            child: NavigationBar(
-              selectedIndex: _index,
-              onDestinationSelected: (i) => setState(() => _index = i),
-              destinations: [
-                for (final d in _destinations)
-                  NavigationDestination(icon: Icon(d.icon), label: d.label),
-              ],
-            ),
+          body: Stack(
+            children: [
+              Positioned.fill(child: body),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: SafeArea(
+                  top: false,
+                  child: FloatingNav(
+                    index: _index,
+                    onSelect: (i) => setState(() => _index = i),
+                    onAdd: add,
+                  ),
+                ),
+              ),
+            ],
           ),
         );
       },

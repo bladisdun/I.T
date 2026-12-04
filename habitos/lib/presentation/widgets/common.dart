@@ -54,11 +54,19 @@ class PageHeader extends StatelessWidget {
   }
 }
 
-/// Identidad de un hábito: su icono Lucide en un cuadrado con borde.
+/// Identidad de un hábito: su icono Lucide en una ficha gris redondeada.
 class HabitIcon extends StatelessWidget {
-  const HabitIcon(this.iconKey, {super.key, this.size = 40});
+  const HabitIcon(
+    this.iconKey, {
+    super.key,
+    this.size = 40,
+    this.onCanvas = false,
+  });
   final String iconKey;
   final double size;
+
+  /// Sobre el lienzo gris (no sobre una tarjeta): la ficha es blanca para distinguirse.
+  final bool onCanvas;
 
   @override
   Widget build(BuildContext context) {
@@ -67,10 +75,10 @@ class HabitIcon extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        borderRadius: Radii.controlAll,
-        border: Border.all(color: t.line),
+        color: onCanvas ? t.card : t.subtle,
+        borderRadius: BorderRadius.circular(size * .32),
       ),
-      child: Icon(habitIconData(iconKey), size: size * .48, color: t.ink),
+      child: Icon(habitIconData(iconKey), size: size * .5, color: t.ink),
     );
   }
 }

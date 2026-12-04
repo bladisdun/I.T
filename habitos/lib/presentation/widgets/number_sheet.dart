@@ -181,7 +181,7 @@ Future<int?> askRating(
                           fontSize: 20,
                           fontWeight: FontWeight.w600,
                           color: current == i
-                              ? context.tokens.bg
+                              ? context.tokens.onInk
                               : context.tokens.ink,
                         ),
                       ),

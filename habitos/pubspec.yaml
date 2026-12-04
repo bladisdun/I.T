@@ -36,3 +36,5 @@ flutter:
       fonts:
         - asset: assets/fonts/InterDisplay-SemiBold.ttf
           weight: 600
+        - asset: assets/fonts/InterDisplay-Bold.ttf
+          weight: 700

@@ -8,6 +8,7 @@ import '../../domain/habit_log.dart';
 import '../../domain/measure_type.dart';
 import '../../domain/value_format.dart';
 import 'common.dart';
+import 'habit_dots.dart';
 import 'log_control.dart';
 
 /// Fila de un hábito para un día: icono, nombre, avance y control de registro.
@@ -100,6 +101,67 @@ class HabitTile extends StatelessWidget {
           ),
           Divider(indent: Space.page + _iconSize + Space.lg),
         ],
+      ),
+    );
+  }
+}
+
+/// Tarjeta de un hábito en Hoy: icono, nombre, control de registro y, debajo,
+/// el número de días cumplidos con un punto por día.
+class HabitCard extends StatelessWidget {
+  const HabitCard({
+    super.key,
+    required this.habit,
+    required this.day,
+    required this.onTap,
+  });
+  final Habit habit;
+  final DateTime day;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = HabitScope.of(context);
+    final t = context.tokens;
+    final log = c.logOf(habit);
+    return Material(
+      color: t.card,
+      borderRadius: Radii.cardAll,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(Space.lg),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  HabitIcon(habit.icon, size: 40),
+                  const SizedBox(width: Space.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          habit.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 2),
+                        _Subtitle(habit: habit, log: log, day: day),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: Space.sm),
+                  LogControl(habit: habit, day: day),
+                ],
+              ),
+              const SizedBox(height: Space.lg),
+              HabitDots(log: log),
+            ],
+          ),
+        ),
       ),
     );
   }

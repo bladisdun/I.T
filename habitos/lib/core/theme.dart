@@ -2,52 +2,67 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Colores de la interfaz. Casi monocromo: la estructura la dan las líneas
-/// finas; el color solo aparece en los datos (un acento) y en el error.
+/// Colores de la interfaz. Monocromo: tinta sobre lienzo gris con tarjetas
+/// blancas. El único color es el anillo de "hoy" y el rojo de "te pasaste".
 class Tokens {
   const Tokens({
     required this.bg,
+    required this.card,
     required this.subtle,
     required this.pressed,
     required this.line,
     required this.lineStrong,
     required this.ink,
+    required this.onInk,
     required this.muted,
-    required this.accent,
+    required this.dotEmpty,
+    required this.today,
     required this.over,
   });
 
-  final Color bg; // fondo de pantalla
-  final Color subtle; // celdas vacías, campos
-  final Color pressed; // estado pulsado de superficies
-  final Color line; // divisores y bordes por defecto
+  final Color bg; // lienzo de pantalla
+  final Color card; // tarjetas y hojas
+  final Color subtle; // campos y fondos suaves sobre una tarjeta
+  final Color pressed; // estado pulsado
+  final Color line; // divisores
   final Color lineStrong; // bordes de controles
-  final Color ink; // texto e iconos principales
+  final Color ink; // texto, iconos y datos "hechos"
+  final Color onInk; // texto sobre fondos de tinta
   final Color muted; // texto secundario (≥ 4,5:1)
-  final Color accent; // hecho, progreso y datos
+  final Color dotEmpty; // punto de un día sin registro
+  final Color today; // anillo del día de hoy
   final Color over; // te pasaste de un límite
 
+  /// Los datos usan la tinta: ya no hay un color de acento propio.
+  Color get accent => ink;
+
   static const light = Tokens(
-    bg: Color(0xFFFFFFFF),
-    subtle: Color(0xFFF7F7F7),
-    pressed: Color(0xFFF0F0F0),
-    line: Color(0xFFEBEBEB),
-    lineStrong: Color(0xFFD6D6D6),
-    ink: Color(0xFF171717),
-    muted: Color(0xFF666666),
-    accent: Color(0xFF17785A),
-    over: Color(0xFFCE2C31),
+    bg: Color(0xFFF2F2F2),
+    card: Color(0xFFFFFFFF),
+    subtle: Color(0xFFF5F5F5),
+    pressed: Color(0xFFECECEC),
+    line: Color(0xFFE8E8E8),
+    lineStrong: Color(0xFFCFCFCF),
+    ink: Color(0xFF111111),
+    onInk: Color(0xFFFFFFFF),
+    muted: Color(0xFF6B6B6B),
+    dotEmpty: Color(0xFFDCDCDC),
+    today: Color(0xFFE5A100),
+    over: Color(0xFFD93636),
   );
   static const dark = Tokens(
     bg: Color(0xFF0A0A0A),
-    subtle: Color(0xFF141414),
-    pressed: Color(0xFF1C1C1C),
+    card: Color(0xFF161616),
+    subtle: Color(0xFF1D1D1D),
+    pressed: Color(0xFF242424),
     line: Color(0xFF262626),
-    lineStrong: Color(0xFF3A3A3A),
-    ink: Color(0xFFEDEDED),
-    muted: Color(0xFFA1A1A1),
-    accent: Color(0xFF5CCB9D),
-    over: Color(0xFFFF6369),
+    lineStrong: Color(0xFF3C3C3C),
+    ink: Color(0xFFF2F2F2),
+    onInk: Color(0xFF0A0A0A),
+    muted: Color(0xFF9B9B9B),
+    dotEmpty: Color(0xFF2E2E2E),
+    today: Color(0xFFFFC53D),
+    over: Color(0xFFFF6B6B),
   );
 
   static Tokens of(BuildContext context) =>
@@ -58,12 +73,18 @@ extension TokensX on BuildContext {
   Tokens get tokens => Tokens.of(this);
 }
 
-/// Radios: controles, superficies elevadas y hojas.
+/// Radios: píldoras y círculos para controles, 12 para fichas y campos,
+/// 24 para tarjetas y 28 para hojas y diálogos.
 abstract final class Radii {
-  static const double control = 6;
-  static const double surface = 12;
-  static const double sheet = 16;
+  static const double control = 999;
+  static const double tile = 12;
+  static const double card = 24;
+  static const double sheet = 28;
   static const controlAll = BorderRadius.all(Radius.circular(control));
+  static const tileAll = BorderRadius.all(Radius.circular(tile));
+  static const cardAll = BorderRadius.all(Radius.circular(card));
+  // Alias de uso en menús y diálogos pequeños.
+  static const double surface = 16;
   static const surfaceAll = BorderRadius.all(Radius.circular(surface));
 }
 
@@ -80,10 +101,10 @@ abstract final class Space {
   static const double page = 20;
 }
 
-/// El acento mezclado con el fondo; [intensity] de 0 a 1.
+/// La tinta mezclada con la tarjeta; [intensity] de 0 a 1.
 Color accentTint(BuildContext context, double intensity) => Color.alphaBlend(
-  context.tokens.accent.withValues(alpha: intensity),
-  context.tokens.bg,
+  context.tokens.ink.withValues(alpha: intensity),
+  context.tokens.card,
 );
 
 const _darkInk = Color(0xFF171717);
@@ -113,12 +134,12 @@ ThemeData buildTheme(Brightness brightness) {
   final scheme = ColorScheme(
     brightness: brightness,
     primary: t.ink,
-    onPrimary: t.bg,
-    secondary: t.accent,
-    onSecondary: readableOn(t.accent),
+    onPrimary: t.onInk,
+    secondary: t.ink,
+    onSecondary: t.onInk,
     error: t.over,
     onError: Colors.white,
-    surface: t.bg,
+    surface: t.card,
     onSurface: t.ink,
     outline: t.line,
   );
@@ -129,17 +150,17 @@ ThemeData buildTheme(Brightness brightness) {
     fontFamily: 'Inter',
   );
 
-  // Roles tipográficos (Inter 400/500/600; títulos en Inter Display).
+  // Roles tipográficos (Inter 400/500/600; títulos y cifras en Inter Display).
   final text = base.textTheme
       .apply(bodyColor: t.ink, displayColor: t.ink)
       .copyWith(
         // Título de pantalla
         titleLarge: TextStyle(
           fontFamily: 'InterDisplay',
-          fontSize: 30,
+          fontSize: 32,
           height: 1.1,
-          fontWeight: FontWeight.w600,
-          letterSpacing: -1.0,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -1.1,
           color: t.ink,
         ),
         // Título de fila, sección y diálogo
@@ -174,9 +195,10 @@ ThemeData buildTheme(Brightness brightness) {
       );
 
   OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
-    borderRadius: Radii.controlAll,
+    borderRadius: Radii.tileAll,
     borderSide: BorderSide(color: c, width: w),
   );
+  const pill = StadiumBorder();
 
   return base.copyWith(
     scaffoldBackgroundColor: t.bg,
@@ -199,31 +221,10 @@ ThemeData buildTheme(Brightness brightness) {
       backButtonIconBuilder: (_) => const Icon(LucideIcons.arrowLeft),
       closeButtonIconBuilder: (_) => const Icon(LucideIcons.x),
     ),
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: t.bg,
-      surfaceTintColor: Colors.transparent,
-      indicatorColor: Colors.transparent,
-      height: 64,
-      elevation: 0,
-      labelTextStyle: WidgetStateProperty.resolveWith(
-        (s) => TextStyle(
-          fontSize: 12,
-          fontWeight: s.contains(WidgetState.selected)
-              ? FontWeight.w600
-              : FontWeight.w500,
-          color: s.contains(WidgetState.selected) ? t.ink : t.muted,
-        ),
-      ),
-      iconTheme: WidgetStateProperty.resolveWith(
-        (s) => IconThemeData(
-          size: 22,
-          color: s.contains(WidgetState.selected) ? t.ink : t.muted,
-        ),
-      ),
-    ),
+    // La barra inferior es propia (floating_nav.dart); el riel solo se usa en pantallas anchas.
     navigationRailTheme: NavigationRailThemeData(
       backgroundColor: t.bg,
-      indicatorColor: Colors.transparent,
+      indicatorColor: t.card,
       useIndicator: true,
       minWidth: 88,
       selectedLabelTextStyle: TextStyle(
@@ -240,42 +241,36 @@ ThemeData buildTheme(Brightness brightness) {
       unselectedIconTheme: IconThemeData(size: 22, color: t.muted),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: t.bg,
+      backgroundColor: t.card,
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
       dragHandleColor: t.lineStrong,
-      shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(Radii.sheet),
-        ),
-        side: BorderSide(color: t.line),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.sheet)),
       ),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: t.bg,
+      backgroundColor: t.card,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: Radii.surfaceAll,
-        side: BorderSide(color: t.line),
+        borderRadius: BorderRadius.circular(Radii.sheet),
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(
-      color: t.bg,
+      color: t.card,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: Radii.surfaceAll,
-        side: BorderSide(color: t.line),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: Radii.surfaceAll),
     ),
     inputDecorationTheme: InputDecorationTheme(
-      filled: false,
-      border: border(t.lineStrong),
-      enabledBorder: border(t.lineStrong),
+      filled: true,
+      fillColor: t.subtle,
+      border: border(Colors.transparent),
+      enabledBorder: border(Colors.transparent),
       focusedBorder: border(t.ink, 1.5),
       errorBorder: border(t.over),
       focusedErrorBorder: border(t.over, 1.5),
       contentPadding: const EdgeInsets.symmetric(
-        horizontal: Space.md,
+        horizontal: Space.lg,
         vertical: 14,
       ),
       helperStyle: TextStyle(fontSize: 13, color: t.muted),
@@ -284,43 +279,45 @@ ThemeData buildTheme(Brightness brightness) {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: t.ink,
-        foregroundColor: t.bg,
+        foregroundColor: t.onInk,
         disabledBackgroundColor: t.pressed,
         disabledForegroundColor: t.muted,
-        minimumSize: const Size.fromHeight(48),
-        shape: const RoundedRectangleBorder(borderRadius: Radii.controlAll),
-        textStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15),
+        minimumSize: const Size.fromHeight(52),
+        shape: pill,
+        textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: t.ink,
+        backgroundColor: t.pressed,
         minimumSize: const Size(0, 48),
-        side: BorderSide(color: t.lineStrong),
-        shape: const RoundedRectangleBorder(borderRadius: Radii.controlAll),
+        side: BorderSide.none,
+        shape: pill,
         textStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: t.ink,
-        shape: const RoundedRectangleBorder(borderRadius: Radii.controlAll),
-        textStyle: const TextStyle(fontWeight: FontWeight.w500),
+        shape: pill,
+        textStyle: const TextStyle(fontWeight: FontWeight.w600),
       ),
     ),
+    // Control segmentado: pista gris con la opción activa en una píldora blanca.
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
-        backgroundColor: t.bg,
+        backgroundColor: t.pressed,
         foregroundColor: t.muted,
-        selectedBackgroundColor: t.ink,
-        selectedForegroundColor: t.bg,
-        side: BorderSide(color: t.lineStrong),
+        selectedBackgroundColor: t.card,
+        selectedForegroundColor: t.ink,
+        side: BorderSide.none,
         textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
-        shape: const RoundedRectangleBorder(borderRadius: Radii.controlAll),
+        shape: pill,
       ),
     ),
     switchTheme: SwitchThemeData(
-      thumbColor: WidgetStatePropertyAll(t.bg),
+      thumbColor: WidgetStatePropertyAll(t.card),
       trackColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.selected) ? t.ink : t.lineStrong,
       ),
@@ -328,10 +325,10 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: t.ink,
-      contentTextStyle: TextStyle(color: t.bg, fontSize: 14),
-      actionTextColor: t.bg,
+      contentTextStyle: TextStyle(color: t.onInk, fontSize: 14),
+      actionTextColor: t.onInk,
       behavior: SnackBarBehavior.floating,
-      shape: const RoundedRectangleBorder(borderRadius: Radii.controlAll),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
       color: t.ink,

@@ -8,12 +8,14 @@ import '../../domain/habit.dart';
 import '../../domain/habit_log.dart';
 import '../../domain/measure_type.dart';
 import '../../domain/value_format.dart';
+import '../detail/heatmap.dart';
 import '../widgets/cell_style.dart';
 import '../widgets/common.dart';
 import '../widgets/day_sheet.dart';
+import '../widgets/floating_nav.dart';
 import '../widgets/pressable.dart';
 
-/// Calendario mensual: de todos los hábitos a la vez o de uno en concreto.
+/// Calendario mensual en puntos: de todos los hábitos a la vez o de uno en concreto.
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
 
@@ -28,6 +30,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   @override
   Widget build(BuildContext context) {
     final c = HabitScope.of(context);
+    final t = context.tokens;
     final month = _month ?? startOfMonth(c.today);
     final selected = _habitId == null ? null : c.habitById(_habitId!);
     final lead = month.weekday - 1;
@@ -36,7 +39,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.only(bottom: Space.xl),
+        padding: const EdgeInsets.only(bottom: floatingNavInset),
         children: [
           const PageHeader(title: 'Calendario'),
           if (c.isEmpty)
@@ -74,50 +77,57 @@ class _CalendarScreenState extends State<CalendarScreen> {
               month: month,
               onChanged: (m) => setState(() => _month = m),
             ),
-            Padding(
+            const SizedBox(height: Space.sm),
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: Space.sm),
               padding: const EdgeInsets.fromLTRB(
-                Space.md,
-                Space.sm,
-                Space.md,
-                0,
-              ),
-              child: Row(
-                children: [
-                  for (final w in weekdayInitials)
-                    Expanded(
-                      child: Center(
-                        child: Text(
-                          w,
-                          style: Theme.of(context).textTheme.labelMedium,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Space.md,
                 Space.xs,
-                Space.md,
-                0,
+                Space.lg,
+                Space.xs,
+                Space.sm,
               ),
-              child: GridView.count(
-                crossAxisCount: 7,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                childAspectRatio: .86,
+              decoration: BoxDecoration(
+                color: t.card,
+                borderRadius: Radii.cardAll,
+              ),
+              child: Column(
                 children: [
-                  for (var i = 0; i < total; i++)
-                    if (i < lead || i - lead >= daysInMonth(month))
-                      const SizedBox.shrink()
-                    else
-                      capTextScale(
-                        _DayCell(
-                          day: DateTime(month.year, month.month, i - lead + 1),
-                          habit: selected,
+                  Row(
+                    children: [
+                      for (final w in weekdayInitials)
+                        Expanded(
+                          child: Center(
+                            child: Text(
+                              w,
+                              style: Theme.of(context).textTheme.labelMedium,
+                            ),
+                          ),
                         ),
-                      ),
+                    ],
+                  ),
+                  const SizedBox(height: Space.xs),
+                  GridView.count(
+                    crossAxisCount: 7,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    childAspectRatio: 1,
+                    children: [
+                      for (var i = 0; i < total; i++)
+                        if (i < lead || i - lead >= daysInMonth(month))
+                          const SizedBox.shrink()
+                        else
+                          capTextScale(
+                            _DayCell(
+                              day: DateTime(
+                                month.year,
+                                month.month,
+                                i - lead + 1,
+                              ),
+                              habit: selected,
+                            ),
+                          ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -128,7 +138,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 Space.page,
                 0,
               ),
-              child: _MonthSummary(habit: selected, month: month),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _MonthSummary(habit: selected, month: month),
+                  const SizedBox(height: Space.lg),
+                  const DotLegend(),
+                ],
+              ),
             ),
           ],
         ],
@@ -152,19 +169,18 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final fg = selected ? t.bg : t.ink;
+    final fg = selected ? t.onInk : t.ink;
     return Pressable(
       selected: selected,
       label: label,
       onTap: onTap,
       child: Container(
-        height: 36,
+        height: 38,
         margin: const EdgeInsets.only(right: Space.xs),
-        padding: const EdgeInsets.symmetric(horizontal: Space.md),
+        padding: const EdgeInsets.symmetric(horizontal: Space.lg - 2),
         decoration: BoxDecoration(
-          color: selected ? t.ink : null,
+          color: selected ? t.ink : t.card,
           borderRadius: Radii.controlAll,
-          border: selected ? null : Border.all(color: t.lineStrong),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -196,47 +212,24 @@ class _DayCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = HabitScope.of(context);
-    final t = context.tokens;
     final isToday = sameDay(day, c.today);
     final future = day.isAfter(c.today);
     var summary = longDate(day);
-    CellStyle style;
-    Widget? body;
+    late DayResult result;
 
     if (habit != null) {
       final log = c.logOf(habit!);
-      final r = log.resultOn(day);
-      style = CellStyle.of(context, r);
-      if (r.status == DayStatus.missed) {
-        body = Text(
-          '×',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: style.ink,
-          ),
-        );
+      result = log.resultOn(day);
+      if (result.status == DayStatus.missed) {
         summary += ', ${habit!.name}: no lo hice';
       } else if (log.loggedOn(day)) {
-        body = FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            formatCell(habit!, log.valueOn(day)),
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              fontFeatures: tabular,
-              color: style.ink,
-            ),
-          ),
-        );
         summary +=
             ', ${habit!.name}: ${habit!.type == MeasureType.abstain ? 'recaída' : formatValue(habit!, log.valueOn(day))}';
-      } else if (r.status != DayStatus.none) {
+      } else if (result.status != DayStatus.none) {
         summary += ', ${habit!.name}: sin registro';
       }
     } else {
-      // Todos: la intensidad es la fracción de hábitos cumplidos ese día.
+      // Todos: la intensidad del punto es la fracción de hábitos cumplidos ese día.
       final active = [
         for (final h in c.habits)
           if (c.logOf(h).isTracked(day)) h,
@@ -246,67 +239,40 @@ class _DayCell extends StatelessWidget {
           if (c.logOf(h).resultOn(day).done && c.logOf(h).loggedOn(day)) h,
       ];
       if (active.isEmpty) {
-        style = CellStyle(ink: t.muted);
+        result = const DayResult(DayStatus.none);
       } else {
         final f = done.length / active.length;
-        style = f == 0
-            ? CellStyle(fill: t.subtle, ink: t.muted)
+        result = f == 0
+            ? const DayResult(DayStatus.empty)
             : f == 1
-            ? CellStyle(fill: t.accent, ink: readableOn(t.accent))
-            : CellStyle(fill: accentTint(context, .14 + .42 * f), ink: t.ink);
+            ? const DayResult(DayStatus.done, 1)
+            : DayResult(DayStatus.partial, f);
         summary += ': ${done.length} de ${active.length} hábitos cumplidos';
-        body = Text(
-          '${done.length}/${active.length}',
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
-            fontFeatures: tabular,
-            color: style.ink,
-          ),
-        );
       }
     }
 
+    final style = CellStyle.of(context, result);
     return Pressable(
-      minSize: 48,
+      minSize: 44,
       expand: true,
-      pressedScale: .94,
+      pressedScale: .92,
       label: summary,
       onTap: future
           ? null
           : () =>
                 showDaySheet(context, day, habit != null ? [habit!] : c.habits),
-      child: Container(
-        margin: const EdgeInsets.all(2),
-        decoration: BoxDecoration(
-          color: style.fill,
-          borderRadius: Radii.controlAll,
-          border: style.border != null
-              ? Border.all(color: style.border!, width: 1.5)
-              : (isToday ? Border.all(color: t.ink, width: 1.5) : null),
-        ),
-        padding: const EdgeInsets.all(Space.xs),
-        child: Center(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '${day.day}',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: isToday ? FontWeight.w600 : FontWeight.w500,
-                    fontFeatures: tabular,
-                    color: future
-                        ? t.muted.withValues(alpha: .6)
-                        : (style.fill != null && style.fill != t.subtle
-                              ? style.ink
-                              : t.ink),
-                  ),
-                ),
-                if (body != null) ...[const SizedBox(height: 2), body],
-              ],
+      child: Center(
+        child: DayDot(
+          result: result,
+          size: 34,
+          isToday: isToday,
+          child: Text(
+            '${day.day}',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
+              fontFeatures: tabular,
+              color: style.ink,
             ),
           ),
         ),

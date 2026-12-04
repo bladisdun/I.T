@@ -14,7 +14,7 @@ Future<HabitController> demo() async {
 }
 
 Future<void> openTab(WidgetTester t, String label) async {
-  await t.tap(find.text(label).last);
+  await t.tap(find.bySemanticsLabel(label).last);
   await t.pumpAndSettle();
 }
 
