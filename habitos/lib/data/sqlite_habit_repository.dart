@@ -5,6 +5,9 @@ import '../domain/habit.dart';
 import '../domain/habit_repository.dart';
 import 'mappers.dart';
 
+const _settingsTable =
+    'CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)';
+
 class SqliteHabitRepository implements HabitRepository {
   SqliteHabitRepository._(this._db);
   final Database _db;
@@ -18,13 +21,18 @@ class SqliteHabitRepository implements HabitRepository {
     final db = await f.openDatabase(
       path ?? p.join(await f.getDatabasesPath(), 'habitos.db'),
       options: OpenDatabaseOptions(
-        version: 2,
+        version: 3,
         onUpgrade: (db, oldVersion, _) async {
           // v2: marca explícita de "no lo hice" en los registros.
           if (oldVersion < 2) {
             await db.execute(
               'ALTER TABLE entries ADD COLUMN missed INTEGER NOT NULL DEFAULT 0',
             );
+          }
+          // v3: recordatorio por hábito y tabla de ajustes.
+          if (oldVersion < 3) {
+            await db.execute('ALTER TABLE habits ADD COLUMN reminder INTEGER');
+            await db.execute(_settingsTable);
           }
         },
         onCreate: (db, _) async {
@@ -35,7 +43,7 @@ class SqliteHabitRepository implements HabitRepository {
             type TEXT NOT NULL, unit TEXT NOT NULL, goal REAL,
             goal_mode TEXT NOT NULL, goal_period TEXT NOT NULL,
             start_date INTEGER NOT NULL, timer_start INTEGER,
-            sort_order INTEGER NOT NULL)''');
+            sort_order INTEGER NOT NULL, reminder INTEGER)''');
           await db.execute('''
           CREATE TABLE entries(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -45,6 +53,7 @@ class SqliteHabitRepository implements HabitRepository {
           await db.execute(
             'CREATE INDEX entries_habit_at ON entries(habit_id, at)',
           );
+          await db.execute(_settingsTable);
         },
       ),
     );
@@ -98,6 +107,18 @@ class SqliteHabitRepository implements HabitRepository {
   @override
   Future<void> deleteEntry(int id) =>
       _db.delete('entries', where: 'id = ?', whereArgs: [id]);
+
+  @override
+  Future<Map<String, String>> settings() async => {
+    for (final r in await _db.query('settings'))
+      r['key'] as String: r['value'] as String,
+  };
+
+  @override
+  Future<void> saveSetting(String key, String value) => _db.insert('settings', {
+    'key': key,
+    'value': value,
+  }, conflictAlgorithm: ConflictAlgorithm.replace);
 
   @override
   Future<void> replaceAll(List<Habit> habits, List<Entry> entries) =>

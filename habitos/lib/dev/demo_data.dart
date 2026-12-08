@@ -16,6 +16,7 @@ Future<void> seedDemoData(HabitController c) async {
   final read = await make(
     Habit(
       name: 'Leer',
+      reminderMinutes: 20 * 60,
       icon: 'book-open',
       type: MeasureType.duration,
       goal: 30,
@@ -46,6 +47,7 @@ Future<void> seedDemoData(HabitController c) async {
   final med = await make(
     Habit(
       name: 'Meditar',
+      reminderMinutes: 7 * 60 + 30,
       icon: 'brain',
       type: MeasureType.check,
       startDate: start,

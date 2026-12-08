@@ -15,6 +15,7 @@ class Habit {
     required this.startDate,
     this.timerStart,
     this.sortOrder = 0,
+    this.reminderMinutes,
   });
 
   final int? id;
@@ -35,6 +36,9 @@ class Habit {
   final DateTime? timerStart;
   final int sortOrder;
 
+  /// Hora del recordatorio diario, en minutos desde medianoche. null = sin recordatorio.
+  final int? reminderMinutes;
+
   Habit copyWith({
     int? id,
     String? name,
@@ -48,6 +52,8 @@ class Habit {
     DateTime? timerStart,
     bool clearTimer = false,
     int? sortOrder,
+    int? reminderMinutes,
+    bool clearReminder = false,
   }) => Habit(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -60,6 +66,9 @@ class Habit {
     startDate: startDate ?? this.startDate,
     timerStart: clearTimer ? null : (timerStart ?? this.timerStart),
     sortOrder: sortOrder ?? this.sortOrder,
+    reminderMinutes: clearReminder
+        ? null
+        : (reminderMinutes ?? this.reminderMinutes),
   );
 }
 

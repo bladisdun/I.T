@@ -2,22 +2,22 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app.dart';
-import '../application/habit_controller.dart';
+import '../application/app_deps.dart';
 import '../core/theme.dart';
 
 /// Abre los datos y muestra el estado de carga o de error antes de la app.
 class Startup extends StatefulWidget {
   const Startup({super.key, required this.open});
 
-  /// Crea y carga el controlador (abre la base de datos).
-  final Future<HabitController> Function() open;
+  /// Abre los datos y las notificaciones.
+  final Future<AppDeps> Function() open;
 
   @override
   State<Startup> createState() => _StartupState();
 }
 
 class _StartupState extends State<Startup> {
-  late Future<HabitController> _future = widget.open();
+  late Future<AppDeps> _future = widget.open();
 
   void _retry() {
     final next = widget.open();
@@ -28,10 +28,15 @@ class _StartupState extends State<Startup> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<HabitController>(
+    return FutureBuilder<AppDeps>(
       future: _future,
       builder: (context, snap) {
-        if (snap.hasData) return HabitosApp(controller: snap.data!);
+        if (snap.hasData) {
+          return HabitosApp(
+            controller: snap.data!.controller,
+            scheduler: snap.data!.scheduler,
+          );
+        }
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           title: 'Hábitos',

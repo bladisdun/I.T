@@ -9,6 +9,7 @@ import '../../domain/habit.dart';
 import '../../domain/measure_type.dart';
 import '../../domain/value_format.dart';
 import '../widgets/common.dart';
+import '../widgets/notification_permission.dart';
 import '../widgets/pressable.dart';
 
 void openHabitForm(BuildContext context, {Habit? habit}) {
@@ -40,6 +41,8 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
   late GoalPeriod _period = widget.habit?.goalPeriod ?? GoalPeriod.day;
   late DateTime _start = widget.habit?.startDate ?? DateTime.now();
   TimeOfDay _goalTime = const TimeOfDay(hour: 7, minute: 0);
+  late bool _remind = widget.habit?.reminderMinutes != null;
+  TimeOfDay _remindTime = const TimeOfDay(hour: 20, minute: 0);
 
   bool get _editing => widget.habit != null;
 
@@ -57,6 +60,8 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
     if (g != null && widget.habit!.type == MeasureType.timeOfDay) {
       _goalTime = TimeOfDay(hour: g ~/ 60, minute: (g % 60).toInt());
     }
+    final r = widget.habit?.reminderMinutes;
+    if (r != null) _remindTime = TimeOfDay(hour: r ~/ 60, minute: r % 60);
     _normalize();
   }
 
@@ -133,6 +138,9 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
       startDate: _editing ? _startForEdit() : _startStamp(),
       timerStart: base.timerStart,
       sortOrder: base.sortOrder,
+      reminderMinutes: _remind
+          ? _remindTime.hour * 60 + _remindTime.minute
+          : null,
     );
     final messenger = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
@@ -164,6 +172,16 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
       lastDate: DateTime.now(),
     );
     if (d != null) setState(() => _start = d);
+  }
+
+  Future<void> _toggleReminder(bool on) async {
+    setState(() => _remind = on);
+    if (on) await ensureNotificationPermission(context);
+  }
+
+  Future<void> _pickRemindTime() async {
+    final t = await showTimePicker(context: context, initialTime: _remindTime);
+    if (t != null) setState(() => _remindTime = t);
   }
 
   Future<void> _pickTime() async {
@@ -401,6 +419,43 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
                             setState(() => _period = s.first),
                       ),
                     ],
+                  ],
+                ],
+              ),
+            ),
+            _FormCard(
+              title: 'Recordatorio',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Avisarme cada día',
+                          style: text.bodyMedium,
+                        ),
+                      ),
+                      Switch(value: _remind, onChanged: _toggleReminder),
+                    ],
+                  ),
+                  if (_remind) ...[
+                    const SizedBox(height: Space.sm),
+                    OutlinedButton.icon(
+                      onPressed: _pickRemindTime,
+                      icon: const Icon(LucideIcons.bell),
+                      label: Text(
+                        formatClockMinutes(
+                          (_remindTime.hour * 60 + _remindTime.minute)
+                              .toDouble(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: Space.sm),
+                    Text(
+                      'Si ya lo registraste ese día, no te aviso.',
+                      style: text.bodySmall,
+                    ),
                   ],
                 ],
               ),

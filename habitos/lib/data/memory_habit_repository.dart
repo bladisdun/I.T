@@ -5,6 +5,7 @@ import '../domain/habit_repository.dart';
 class MemoryHabitRepository implements HabitRepository {
   final _habits = <int, Habit>{};
   final _entries = <int, Entry>{};
+  final _settings = <String, String>{};
   int _next = 1;
 
   @override
@@ -35,6 +36,13 @@ class MemoryHabitRepository implements HabitRepository {
 
   @override
   Future<void> deleteEntry(int id) async => _entries.remove(id);
+
+  @override
+  Future<Map<String, String>> settings() async => Map.of(_settings);
+
+  @override
+  Future<void> saveSetting(String key, String value) async =>
+      _settings[key] = value;
 
   @override
   Future<void> replaceAll(List<Habit> habits, List<Entry> entries) async {

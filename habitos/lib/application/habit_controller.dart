@@ -6,6 +6,7 @@ import '../domain/habit.dart';
 import '../domain/habit_log.dart';
 import '../domain/habit_repository.dart';
 import '../domain/measure_type.dart';
+import '../domain/reminder_settings.dart';
 
 /// Estado de la app. Todo cabe en memoria (es un uso personal), así que cada
 /// cambio se guarda en el repositorio y se recalculan los [HabitLog].
@@ -19,10 +20,12 @@ class HabitController extends ChangeNotifier {
   List<Habit> _habits = [];
   Map<int, HabitLog> _logs = {};
   List<Entry> _entries = [];
+  ReminderSettings _reminders = const ReminderSettings();
 
   DateTime get now => _clock();
   DateTime get today => dateOnly(now);
   List<Habit> get habits => _habits;
+  ReminderSettings get reminders => _reminders;
   bool get isEmpty => _habits.isEmpty;
 
   HabitLog logOf(Habit h) => _logs[h.id] ?? HabitLog(h, const [], today: today);
@@ -37,6 +40,7 @@ class HabitController extends ChangeNotifier {
   Future<void> load() async {
     _habits = await _repo.habits();
     _entries = await _repo.entries();
+    _reminders = _parseReminders(await _repo.settings());
     _reindex();
   }
 
@@ -205,6 +209,23 @@ class HabitController extends ChangeNotifier {
 
   /// "Tiempo sin hacerlo": registra una recaída y reinicia el contador.
   Future<void> relapse(Habit h) => add(h, today, 1);
+
+  // ---- Recordatorios ---------------------------------------------------
+
+  static ReminderSettings _parseReminders(Map<String, String> s) =>
+      ReminderSettings(
+        reviewEnabled: s['review_enabled'] == '1',
+        reviewMinutes:
+            int.tryParse(s['review_minutes'] ?? '') ??
+            ReminderSettings.defaultReviewMinutes,
+      );
+
+  Future<void> saveReminders(ReminderSettings r) async {
+    await _repo.saveSetting('review_enabled', r.reviewEnabled ? '1' : '0');
+    await _repo.saveSetting('review_minutes', '${r.reviewMinutes}');
+    _reminders = r;
+    notifyListeners();
+  }
 
   // ---- Copia de seguridad ----------------------------------------------
 

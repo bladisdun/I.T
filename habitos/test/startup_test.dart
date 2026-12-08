@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habitos/application/app_deps.dart';
 import 'package:habitos/application/habit_controller.dart';
+import 'package:habitos/application/notification_service.dart';
+import 'package:habitos/application/reminder_scheduler.dart';
 import 'package:habitos/data/memory_habit_repository.dart';
 import 'package:habitos/presentation/startup.dart';
 
@@ -10,7 +13,14 @@ void main() {
         open: () async {
           final c = HabitController(MemoryHabitRepository());
           await c.load();
-          return c;
+          return AppDeps(
+            controller: c,
+            scheduler: ReminderScheduler(
+              c,
+              NoopNotificationService(),
+              observeLifecycle: false,
+            ),
+          );
         },
       ),
     );
@@ -27,7 +37,14 @@ void main() {
           if (++attempts == 1) throw Exception('disco lleno');
           final c = HabitController(MemoryHabitRepository());
           await c.load();
-          return c;
+          return AppDeps(
+            controller: c,
+            scheduler: ReminderScheduler(
+              c,
+              NoopNotificationService(),
+              observeLifecycle: false,
+            ),
+          );
         },
       ),
     );

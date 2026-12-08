@@ -17,6 +17,7 @@ extension HabitMap on Habit {
     'start_date': startDate.millisecondsSinceEpoch,
     'timer_start': timerStart?.millisecondsSinceEpoch,
     'sort_order': sortOrder,
+    'reminder': reminderMinutes,
   };
 
   static Habit fromMap(Map<String, Object?> m) => Habit(
@@ -33,6 +34,8 @@ extension HabitMap on Habit {
         ? null
         : DateTime.fromMillisecondsSinceEpoch(m['timer_start'] as int),
     sortOrder: m['sort_order'] as int,
+    // Las copias y bases anteriores no tienen recordatorio.
+    reminderMinutes: (m['reminder'] as num?)?.toInt(),
   );
 }
 

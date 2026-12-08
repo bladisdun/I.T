@@ -19,6 +19,16 @@ teléfono (SQLite); no hay cuentas, servidor ni internet.
 
 **"No lo hice"**: además de registrar, puedes marcar explícitamente que un día no lo hiciste (el Sí/No pasa por tres estados con un toque; los demás tipos tienen un botón ✗ que se oculta al registrar algo). La marca corta la racha de inmediato, aparece como × en la tabla y el calendario, y suma en "Sin hacer" del detalle. No se ofrece en "tiempo sin hacerlo" (ya tiene recaídas) ni en límites máximos.
 
+**Recordatorios** (notificaciones locales, sin servidor ni internet): menú ⋯ de *Hoy* → *Recordatorios*.
+Hay un **aviso por hábito** (se activa al crear o editar el hábito, a la hora que elijas) y un **repaso del día**
+("te faltan 3 hábitos por registrar"). Son *inteligentes*: si ya registraste el hábito ese día antes de la
+hora, el aviso de hoy no suena; la agenda se recalcula cada vez que registras algo. El permiso de
+notificaciones se pide solo cuando activas el primer aviso. Se programan sin alarma exacta (no requiere
+permiso especial), así que pueden retrasarse unos minutos con el ahorro de batería. Implementación:
+`flutter_local_notifications` + `timezone`; la lógica de qué avisar es pura y está en
+`domain/reminder_planner.dart` (probada), el programador en `application/reminder_scheduler.dart` y la
+parte de Android en `platform/local_notification_service.dart`.
+
 **Metas opcionales**: "al menos" o "como máximo", por día, semana o mes
 (ej.: 3 veces por semana, máx. 45 min de redes al día, despertar antes de las 6:30).
 Las rachas se calculan sobre el periodo de la meta (días, semanas o meses).

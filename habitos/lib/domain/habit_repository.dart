@@ -12,6 +12,10 @@ abstract interface class HabitRepository {
   Future<Entry> saveEntry(Entry entry);
   Future<void> deleteEntry(int id);
 
+  /// Ajustes sencillos clave-valor (por ejemplo, los recordatorios).
+  Future<Map<String, String>> settings();
+  Future<void> saveSetting(String key, String value);
+
   /// Sustituye todo (restaurar copia de seguridad).
   Future<void> replaceAll(List<Habit> habits, List<Entry> entries);
 }

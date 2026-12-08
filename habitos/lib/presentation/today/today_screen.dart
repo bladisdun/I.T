@@ -9,6 +9,7 @@ import '../../core/theme.dart';
 import '../../domain/habit.dart';
 import '../detail/habit_detail_screen.dart';
 import '../form/habit_form_screen.dart';
+import '../reminders/reminders_screen.dart';
 import '../widgets/common.dart';
 import '../widgets/floating_nav.dart';
 import '../widgets/habit_tile.dart';
@@ -333,7 +334,9 @@ class _MenuButton extends StatelessWidget {
       icon: const Icon(LucideIcons.ellipsis, size: 22),
       onSelected: (v) async {
         final c = HabitScope.read(context);
-        if (v == 'export') {
+        if (v == 'reminders') {
+          openReminders(context);
+        } else if (v == 'export') {
           await Clipboard.setData(ClipboardData(text: c.exportBackup()));
           if (context.mounted) {
             showMessage(
@@ -366,6 +369,7 @@ class _MenuButton extends StatelessWidget {
         }
       },
       itemBuilder: (_) => const [
+        PopupMenuItem(value: 'reminders', child: Text('Recordatorios')),
         PopupMenuItem(
           value: 'export',
           child: Text('Copiar copia de seguridad'),
